@@ -246,7 +246,7 @@ html.ws .skyw{position:relative;z-index:1}
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.64</div>
+      <div class="ver">v0.66</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="nwsub">NORTH OF THE WALL EDITION</div>
@@ -536,15 +536,18 @@ function effAtTime(m,t){
   if(v1==null)return v0;
   return v0+(v1-v0)*(f-i0);
 }
-function perNear(m,t){
-  const i=Math.round((t-DATA.times[0])/36e5);
-  const p=DATA[m].per;
-  return (p&&i>=0&&i<DATA.times.length)?p[i]:null;
+/* närmaste timme med data – samma regel som effAtTime: saknas ena grannen
+   (t.ex. där ICON-körningen tar slut) används den andra */
+function nearVal(arr,t){
+  const T=DATA.times;if(!arr||!T.length)return null;
+  const f=(t-T[0])/36e5;
+  if(f<0||f>T.length-1)return null;
+  const i0=Math.floor(f),i1=Math.min(i0+1,T.length-1);
+  const a=(f-i0<0.5)?i0:i1,b=(a===i0)?i1:i0;
+  return arr[a]!=null?arr[a]:(arr[b]!=null?arr[b]:null);
 }
-function dirNear(m,t){
-  const i=Math.round((t-DATA.times[0])/36e5);
-  return (i>=0&&i<DATA.times.length)?DATA[m].dir[i]:null;
-}
+function perNear(m,t){return nearVal(DATA[m].per,t);}
+function dirNear(m,t){return nearVal(DATA[m].dir,t);}
 function buildDays(){
   const box=$('days');box.innerHTML='';
   const sp=SPOT;
