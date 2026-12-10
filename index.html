@@ -128,7 +128,9 @@ button:focus-visible{outline:2.5px solid #FFCB2E;outline-offset:2px}
 .strip .tk.g{width:1px;background:rgba(27,21,18,.4)}
 .strip .tk.r{width:2.5px;background:#D81A1A;transform:translateX(-50%);border-radius:1px}
 .day.lv4 .strip .tk.r,.day.lv5 .strip .tk.r{background:#FF5C5C}
-.suninfo{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.suninfo{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;margin-top:8px;row-gap:6px}
+.suninfo #suninfo{margin-left:auto;white-space:nowrap}
+.wt,.wl{white-space:nowrap}
 .wt{visibility:hidden;display:flex;align-items:center;gap:5px;font:600 13px 'IBM Plex Mono',monospace;color:#1B1512}
 .wt svg{width:11px;height:14px;display:block}
 .suninfo span{font:500 10px 'IBM Plex Mono',monospace;color:#1B1512;background:var(--sea);padding:2px 7px;border-radius:5px;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -237,6 +239,24 @@ html.ws .skyw{position:relative;z-index:1}
   .sun{width:150px;height:150px;bottom:-75px;right:6%}
 }
 
+
+/* ---------- vattenstånd ---------- */
+.wl{display:none;align-items:center;gap:4px;font:600 13px 'IBM Plex Mono',monospace;color:#1B1512;cursor:pointer;margin-left:14px;-webkit-user-select:none;user-select:none}
+.wl.on{display:flex}
+.wl .ar{font-size:12px}
+.wlbox{display:none;margin-top:12px;border:1.5px solid #1B1512;border-radius:12px;padding:10px 12px 8px;color:#1B1512;background:var(--sea)}
+.wlbox.open{display:block}
+.wlbox .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.wlbox .hd .t{font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+.wlbox .hd .t span{font-weight:500;margin-left:6px}
+.wlbox .hd .nav button{background:none;border:none;color:inherit;font:700 16px 'IBM Plex Mono',monospace;padding:0 6px;cursor:pointer;line-height:1}
+.wlbox svg{width:100%;height:auto;display:block}
+.wlbox .lg{font:500 9px 'IBM Plex Mono',monospace;margin-top:4px;padding-left:34px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.day.wlsel{box-shadow:0 0 0 3px rgba(27,21,18,.35),0 6px 18px rgba(27,21,18,.55)}
+html.nw .wl,html.nw .wlbox{color:#0B2545}
+html.nw .wlbox{border-color:#0B2545}
+html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37,69,.55)}
+
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -271,7 +291,8 @@ html.ws .skyw{position:relative;z-index:1}
   <div class="s"><span class="b" style="background:var(--lv5)"></span>≥ 2,5 m</div>
 </div>
 
-<div class="suninfo"><div class="wt" id="wtrow"><svg viewBox="0 0 11 14"><path d="M5.5 0C5.5 0 0 6.3 0 9a5.5 5.5 0 0 0 11 0C11 6.3 5.5 0 5.5 0Z" fill="#1B1512"/></svg><span id="wtemp"></span></div><span id="suninfo"></span></div>
+<div class="suninfo"><div class="wt" id="wtrow"><svg viewBox="0 0 11 14"><path d="M5.5 0C5.5 0 0 6.3 0 9a5.5 5.5 0 0 0 11 0C11 6.3 5.5 0 5.5 0Z" fill="#1B1512"/></svg><span id="wtemp"></span></div><div class="wl" id="wl"><span class="ar" id="wlar"></span><span id="wlval"></span></div><span id="suninfo"></span></div>
+<div class="wlbox" id="wlbox"><div class="hd"><div class="t">VATTENSTÅND<span id="wlday"></span></div><div class="nav"><button id="wlprev" aria-label="föregående">&#8249;</button><button id="wlnext" aria-label="nästa">&#8250;</button></div></div><div id="wlsvg"></div></div>
 
 <details class="info">
   <summary aria-label="Om beräkningen och datakällorna">ⓘ</summary>
@@ -536,18 +557,15 @@ function effAtTime(m,t){
   if(v1==null)return v0;
   return v0+(v1-v0)*(f-i0);
 }
-/* närmaste timme med data – samma regel som effAtTime: saknas ena grannen
-   (t.ex. där ICON-körningen tar slut) används den andra */
-function nearVal(arr,t){
-  const T=DATA.times;if(!arr||!T.length)return null;
-  const f=(t-T[0])/36e5;
-  if(f<0||f>T.length-1)return null;
-  const i0=Math.floor(f),i1=Math.min(i0+1,T.length-1);
-  const a=(f-i0<0.5)?i0:i1,b=(a===i0)?i1:i0;
-  return arr[a]!=null?arr[a]:(arr[b]!=null?arr[b]:null);
+function perNear(m,t){
+  const i=Math.round((t-DATA.times[0])/36e5);
+  const p=DATA[m].per;
+  return (p&&i>=0&&i<DATA.times.length)?p[i]:null;
 }
-function perNear(m,t){return nearVal(DATA[m].per,t);}
-function dirNear(m,t){return nearVal(DATA[m].dir,t);}
+function dirNear(m,t){
+  const i=Math.round((t-DATA.times[0])/36e5);
+  return (i>=0&&i<DATA.times.length)?DATA[m].dir[i]:null;
+}
 function buildDays(){
   const box=$('days');box.innerHTML='';
   const sp=SPOT;
@@ -562,7 +580,7 @@ function buildDays(){
   [...groups.entries()].forEach(([k,idx])=>{
     // hoppa över dagar helt utan data (bortom modellernas räckvidd)
     const hasData=idx.some(i=>DATA.ec.hs[i]!=null||DATA.ic.hs[i]!=null);
-    if(!hasData||shown>=15)return;
+    if(!hasData||shown>=12)return;
     shown++;
     const t0=DATA.times[idx[0]];
     const w=DATA.light.get(k);
@@ -662,7 +680,7 @@ async function renderShare(selSet){
   DATA.times.forEach((t,i)=>{const k=dayKey(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);});
   const days=[];
   for(const [k,idx] of groups){
-    if(days.length>=15)break;
+    if(days.length>=12)break;
     if(!idx.some(i=>DATA.ec.hs[i]!=null||DATA.ic.hs[i]!=null))continue;
     const t0=DATA.times[idx[0]],w=DATA.light.get(k);
     let best=null,bi=-1,bm='',bt=null;
@@ -961,6 +979,117 @@ setInterval(maybeRefresh,60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)maybeRefresh();});
 window.addEventListener('focus',maybeRefresh);
 
+/* ---------- vattenstånd: SMHI wpt-a (observation + kort/lång prognos) ---------- */
+const WL_STATION={syd:'landsort_norra',norr:'bonan_sjov'};
+let WL=null;            // {t:[ms], obs:[], short:[], long:[]}
+let wlDayIdx=-1;        // index i wlDays
+let wlDays=[];          // dagnycklar med vågor (ej pannkaka), i ordning
+function wlKeyNow(){ return WEST?null:(NORTH?'norr':'syd'); }
+async function loadWaterLevel(){
+  try{
+    const st=WL_STATION[wlKeyNow()]; if(!st){WL=null;renderWL();return;}
+    const r=await fetch(`https://wpt-a.smhi.se/backend_sealevels-and-waves/oceandata/stations/ssh/${st}/rh2000`,{cache:'no-store'});
+    if(!r.ok)return;
+    const rows=await r.json();
+    const t=[],obs=[],sh=[],lg=[];
+    rows.forEach(q=>{t.push(q.time);obs.push(q.OBSERVATION??null);sh.push(q.SHORT??null);lg.push(q.LONG??null);});
+    WL={t,obs,short:sh,long:lg};
+    renderWL();
+  }catch(e){}
+}
+function wlNow(){
+  if(!WL)return null;
+  for(let i=WL.obs.length-1;i>=0;i--)if(WL.obs[i]!=null)return WL.obs[i];
+  return null;
+}
+function renderWL(){
+  const v=wlNow(), el=$('wl');
+  if(v==null){el.classList.remove('on');$('wlbox').classList.remove('open');return;}
+  el.classList.add('on');
+  $('wlar').textContent=v>=0?'↑':'↓';
+  $('wlval').textContent=Math.abs(v).toFixed(1).replace('.',',')+' m';
+  if($('wlbox').classList.contains('open'))drawWL();
+}
+function wlCollectDays(){
+  wlDays=[...document.querySelectorAll('#days .day[data-k]')]
+    .filter(e=>e.dataset.best!==''&&parseFloat(e.dataset.best)>=SPOT.th[0])
+    .map(e=>e.dataset.k);
+}
+function wlSample(arr,ms){            // linjär interpolation i tid
+  const t=WL.t; let lo=-1,hi=-1;
+  for(let i=0;i<t.length;i++){ if(arr[i]==null)continue; if(t[i]<=ms)lo=i; if(t[i]>=ms){hi=i;break;} }
+  if(lo<0&&hi<0)return null; if(lo<0)return arr[hi]; if(hi<0)return arr[lo];
+  if(lo===hi)return arr[lo];
+  const f=(ms-t[lo])/(t[hi]-t[lo]); return arr[lo]+(arr[hi]-arr[lo])*f;
+}
+function drawWL(){
+  if(!WL||!wlDays.length){$('wlbox').classList.remove('open');return;}
+  if(wlDayIdx<0)wlDayIdx=0; if(wlDayIdx>=wlDays.length)wlDayIdx=wlDays.length-1;
+  const k=wlDays[wlDayIdx];
+  document.querySelectorAll('#days .day.wlsel').forEach(e=>e.classList.remove('wlsel'));
+  const card=document.querySelector(`#days .day[data-k="${k}"]`); if(card)card.classList.add('wlsel');
+  const [Y,M,D]=k.split('-').map(Number); const t0=new Date(Y,M-1,D);
+  $('wlday').textContent=DAYS[t0.getDay()].toUpperCase()+' '+D+'/'+M;
+  const w=DATA.light.get(k); if(!w||!w.dawn||!w.dusk)return;
+  const a=+w.dawn,b=+w.dusk, now=Date.now();
+  const N=40, pts=[];
+  for(let i=0;i<=N;i++){
+    const ms=a+(b-a)*i/N;
+    pts.push({ms, obs:ms<=now?wlSample(WL.obs,ms):null, sh:wlSample(WL.short,ms), lg:wlSample(WL.long,ms)});
+  }
+  const vals=pts.map(p=>p.obs!=null?p.obs:p.sh!=null?p.sh:p.lg).filter(v=>v!=null);
+  if(!vals.length){$('wlsvg').innerHTML='<div style="font:500 10px IBM Plex Mono,monospace;padding:10px 0">ingen prognos för dagen</div>';return;}
+  let lo=Math.min(...vals,-0.1),hi=Math.max(...vals,0.1);
+  lo=Math.floor(lo*10)/10-0.1; hi=Math.ceil(hi*10)/10+0.1;
+  const W=360,H=120,L=34,R=6,T=6,B=20, pw=W-L-R, ph=H-T-B;
+  const X=ms=>L+pw*(ms-a)/(b-a), Yv=v=>T+ph*(hi-v)/(hi-lo);
+  const ink=NORTH?'#0B2545':'#1B1512';
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const step=(hi-lo)>0.8?0.4:0.2;
+  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){
+    const y=Yv(v), z=Math.abs(v)<1e-9;
+    s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="${z?1.2:0.5}" opacity="${z?1:0.35}"/>`;
+    s+=`<text x="${L-4}" y="${y+3}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="${ink}">${v.toFixed(1).replace('.',',').replace('-0,0','0')}</text>`;
+  }
+  const hA=new Date(a),hB=new Date(b);
+  const lab=[[a,fmtHM(hA)]];
+  for(let h=hA.getHours()+1;h<hB.getHours();h++){ if(h%2===0||(hB.getHours()-hA.getHours())<6){ const d=new Date(t0);d.setHours(h,0,0,0); if(+d>a+36e5*0.6&&+d<b-36e5*0.6)lab.push([+d,String(h).padStart(2,'0')]); } }
+  lab.push([b,fmtHM(hB)]);
+  lab.forEach(([ms,tx],i)=>{ s+=`<text x="${X(ms)}" y="${H-7}" text-anchor="${i===0?'start':i===lab.length-1?'end':'middle'}" font-family="IBM Plex Mono,monospace" font-size="9" fill="${ink}">${tx}</text>`; });
+  // en kurva: observation om den finns, annars kort prognos, annars lång
+  let dstr='',on=false;
+  pts.forEach(p=>{ const v=p.obs!=null?p.obs:p.sh!=null?p.sh:p.lg; if(v==null){on=false;return;} dstr+=(on?'L':'M')+X(p.ms).toFixed(1)+' '+Yv(v).toFixed(1)+' '; on=true; });
+  if(dstr)s+=`<path d="${dstr}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(now>a&&now<b)s+=`<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${T+ph}" stroke="#D81A1A" stroke-width="1.5"/>`;
+  s+='</svg>';
+  $('wlsvg').innerHTML=s;
+}
+$('wl').addEventListener('click',()=>{
+  const box=$('wlbox');
+  if(box.classList.contains('open')){box.classList.remove('open');document.querySelectorAll('#days .day.wlsel').forEach(e=>e.classList.remove('wlsel'));return;}
+  wlCollectDays(); if(!wlDays.length)return;
+  wlDayIdx=0; box.classList.add('open'); drawWL();
+  if(navigator.vibrate)navigator.vibrate(10);
+});
+$('wlprev').addEventListener('click',()=>{wlCollectDays();wlDayIdx=(wlDayIdx-1+wlDays.length)%wlDays.length;drawWL();});
+$('wlnext').addEventListener('click',()=>{wlCollectDays();wlDayIdx=(wlDayIdx+1)%wlDays.length;drawWL();});
+// swipe på grafen: vänster = nästa dag, höger = föregående
+(function(){
+  const box=$('wlbox'); let sx=null,sy=null;
+  box.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
+  box.addEventListener('touchend',e=>{
+    if(sx==null)return; const t=e.changedTouches[0]; const dx=t.clientX-sx,dy=t.clientY-sy; sx=null;
+    if(Math.abs(dx)<40||Math.abs(dy)>Math.abs(dx))return;
+    wlCollectDays(); if(!wlDays.length)return;
+    wlDayIdx=(wlDayIdx+(dx<0?1:-1)+wlDays.length)%wlDays.length; drawWL();
+    if(navigator.vibrate)navigator.vibrate(8);
+  });
+})();
+
+loadWaterLevel();
+setInterval(loadWaterLevel,20*60e3);
+
+
 /* ---------- North of the Wall: växla genom att trycka på solen/månen ---------- */
 function setNW(on){
   NORTH=on;
@@ -976,6 +1105,8 @@ function setNW(on){
   updateSunInfo();
   load();
   if(typeof loadWaterTemp==='function')loadWaterTemp();
+  $('wlbox').classList.remove('open');
+  if(typeof loadWaterLevel==='function')loadWaterLevel();
 }
 if($('sectxt'))$('sectxt').textContent=SPOT.txt;
 document.querySelector('.sky').addEventListener('click',e=>{
@@ -1016,7 +1147,9 @@ function composeWest(){
       }));
       box.appendChild(w);
     }else{
-      box.appendChild((r&&isWave(r))?r:(a&&isWave(a))?a:(r||a));
+      const el=(r&&isWave(r))?r:(a&&isWave(a))?a:(r||a);
+      if(!isWave(el)){const t=el.querySelector('.tag');if(t)t.remove();}   // pannkaka: ingen bokstav
+      box.appendChild(el);
     }
   });
   // referensdata för solrad och delningsbild
@@ -1036,6 +1169,8 @@ function setWS(on){
   updateSunInfo();
   load();
   if(typeof loadWaterTemp==='function')loadWaterTemp();
+  $('wlbox').classList.remove('open');
+  if(typeof loadWaterLevel==='function')loadWaterLevel();
 }
 $('the').addEventListener('click',e=>{e.stopPropagation();setWS(!WEST);if(navigator.vibrate)navigator.vibrate(15);});
 if(WEST){updateLegend();if($('sectxt'))$('sectxt').textContent=SPOT.txt;}
