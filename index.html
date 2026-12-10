@@ -266,7 +266,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.66</div>
+      <div class="ver">v0.67</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="nwsub">NORTH OF THE WALL EDITION</div>
@@ -1015,11 +1015,15 @@ function wlCollectDays(){
     .filter(e=>e.dataset.best!==''&&parseFloat(e.dataset.best)>=SPOT.th[0])
     .map(e=>e.dataset.k);
 }
-function wlSample(arr,ms){            // linjär interpolation i tid
-  const t=WL.t; let lo=-1,hi=-1;
-  for(let i=0;i<t.length;i++){ if(arr[i]==null)continue; if(t[i]<=ms)lo=i; if(t[i]>=ms){hi=i;break;} }
-  if(lo<0&&hi<0)return null; if(lo<0)return arr[hi]; if(hi<0)return arr[lo];
+function wlSample(arr,ms){            // linjär interpolation i tid; null utanför seriens täckning
+  const t=WL.t, n=t.length; if(!n||ms<t[0]||ms>t[n-1])return null;
+  let a=0,b=n-1;                      // binärsök: sista index med t<=ms
+  while(a<b){const m=(a+b+1)>>1; if(t[m]<=ms)a=m; else b=m-1;}
+  let lo=a; while(lo>=0&&arr[lo]==null)lo--;
+  let hi=a+1; if(t[a]===ms&&arr[a]!=null)hi=a; else while(hi<n&&arr[hi]==null)hi++;
+  if(lo<0||hi>=n)return null;
   if(lo===hi)return arr[lo];
+  if(t[hi]-t[lo]>2*36e5)return null;  // hål i serien: ingen interpolation över luckor
   const f=(ms-t[lo])/(t[hi]-t[lo]); return arr[lo]+(arr[hi]-arr[lo])*f;
 }
 function drawWL(){
@@ -1039,17 +1043,19 @@ function drawWL(){
   }
   const vals=pts.map(p=>p.obs!=null?p.obs:p.sh!=null?p.sh:p.lg).filter(v=>v!=null);
   if(!vals.length){$('wlsvg').innerHTML='<div style="font:500 10px IBM Plex Mono,monospace;padding:10px 0">ingen prognos för dagen</div>';return;}
-  let lo=Math.min(...vals,-0.1),hi=Math.max(...vals,0.1);
-  lo=Math.floor(lo*10)/10-0.1; hi=Math.ceil(hi*10)/10+0.1;
-  const W=360,H=120,L=34,R=6,T=6,B=20, pw=W-L-R, ph=H-T-B;
+  // tät skala kring dagens värden: minst 0,2 m spann, avrundat till 5 cm
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  lo=Math.floor((lo-0.03)*20)/20; hi=Math.ceil((hi+0.03)*20)/20;
+  if(hi-lo<0.2){const m=(hi+lo)/2;lo=Math.floor((m-0.1)*20)/20;hi=lo+0.2;}
+  const W=360,H=120,L=38,R=6,T=6,B=20, pw=W-L-R, ph=H-T-B;
   const X=ms=>L+pw*(ms-a)/(b-a), Yv=v=>T+ph*(hi-v)/(hi-lo);
   const ink=NORTH?'#0B2545':'#1B1512';
   let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  const step=(hi-lo)>0.8?0.4:0.2;
+  const step=(hi-lo)>0.6?0.2:(hi-lo)>0.3?0.1:0.05;
   for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){
     const y=Yv(v), z=Math.abs(v)<1e-9;
     s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="${z?1.2:0.5}" opacity="${z?1:0.35}"/>`;
-    s+=`<text x="${L-4}" y="${y+3}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="${ink}">${v.toFixed(1).replace('.',',').replace('-0,0','0')}</text>`;
+    s+=`<text x="${L-4}" y="${y+3}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="${ink}">${v.toFixed(2).replace('.',',').replace('-0,00','0,00')}</text>`;
   }
   const hA=new Date(a),hB=new Date(b);
   const lab=[[a,fmtHM(hA)]];
