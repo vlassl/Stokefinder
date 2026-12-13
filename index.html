@@ -253,6 +253,8 @@ html.ws .skyw{position:relative;z-index:1}
 .wlbox svg{width:100%;height:auto;display:block}
 .wlbox .lg{font:500 9px 'IBM Plex Mono',monospace;margin-top:4px;padding-left:34px;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .day.wlsel{box-shadow:0 0 0 3px rgba(27,21,18,.35),0 6px 18px rgba(27,21,18,.55)}
+.day .meta{white-space:nowrap}
+.day .meta .wlc{margin-left:5px;font-weight:700}
 html.nw .wl,html.nw .wlbox{color:#0B2545}
 html.nw .wlbox{border-color:#0B2545}
 html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37,69,.55)}
@@ -266,7 +268,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.67</div>
+      <div class="ver">v0.68</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="nwsub">NORTH OF THE WALL EDITION</div>
@@ -653,6 +655,7 @@ function buildDays(){
         strip+
         `<div class="meta">${arrow} · ${bm}</div>`;
       linkTime=tMax; // klockslaget för modellen med störst värde
+      el.dataset.tmax=+tMax;
     }
     if(linkTime){
       el.classList.add('link');
@@ -667,6 +670,7 @@ function buildDays(){
     if(WEST&&sp.tag)el.insertAdjacentHTML('afterbegin','<span class="tag">'+sp.tag+'</span>');
     box.appendChild(el);
   });
+  try{wlCards();}catch(e){}
 }
 
 /* ---------- långtryck: dela bild med dagen inringad ---------- */
@@ -1004,11 +1008,24 @@ function wlNow(){
 }
 function renderWL(){
   const v=wlNow(), el=$('wl');
-  if(v==null){el.classList.remove('on');$('wlbox').classList.remove('open');return;}
+  if(v==null){el.classList.remove('on');$('wlbox').classList.remove('open');wlCards();return;}
   el.classList.add('on');
   $('wlar').textContent=v>=0?'↑':'↓';
   $('wlval').textContent=Math.abs(v).toFixed(1).replace('.',',')+' m';
   if($('wlbox').classList.contains('open'))drawWL();
+}
+function wlAt(ms){                  // observation om den finns, annars kort prognos, annars lång
+  if(!WL)return null;
+  const o=ms<=Date.now()?wlSample(WL.obs,ms):null; if(o!=null)return o;
+  const s=wlSample(WL.short,ms); return s!=null?s:wlSample(WL.long,ms);
+}
+function wlCards(){                 // vattenstånd vid dagens max-våg på varje kort, bara när grafen är öppen
+  document.querySelectorAll('#days .day .wlc').forEach(e=>e.remove());
+  if(!WL||!$('wlbox').classList.contains('open'))return;
+  document.querySelectorAll('#days .day[data-tmax]').forEach(el=>{
+    const v=wlAt(+el.dataset.tmax), m=el.querySelector('.meta'); if(v==null||!m)return;
+    m.insertAdjacentHTML('beforeend',`<span class="wlc" title="vattenstånd vid dagens max">${v>=0?'↑':'↓'}${Math.abs(v).toFixed(1).replace('.',',')}m</span>`);
+  });
 }
 function wlCollectDays(){
   wlDays=[...document.querySelectorAll('#days .day[data-k]')]
@@ -1027,7 +1044,8 @@ function wlSample(arr,ms){            // linjär interpolation i tid; null utanf
   const f=(ms-t[lo])/(t[hi]-t[lo]); return arr[lo]+(arr[hi]-arr[lo])*f;
 }
 function drawWL(){
-  if(!WL||!wlDays.length){$('wlbox').classList.remove('open');return;}
+  if(!WL||!wlDays.length){$('wlbox').classList.remove('open');wlCards();return;}
+  wlCards();
   if(wlDayIdx<0)wlDayIdx=0; if(wlDayIdx>=wlDays.length)wlDayIdx=wlDays.length-1;
   const k=wlDays[wlDayIdx];
   document.querySelectorAll('#days .day.wlsel').forEach(e=>e.classList.remove('wlsel'));
@@ -1072,7 +1090,7 @@ function drawWL(){
 }
 $('wl').addEventListener('click',()=>{
   const box=$('wlbox');
-  if(box.classList.contains('open')){box.classList.remove('open');document.querySelectorAll('#days .day.wlsel').forEach(e=>e.classList.remove('wlsel'));return;}
+  if(box.classList.contains('open')){box.classList.remove('open');document.querySelectorAll('#days .day.wlsel').forEach(e=>e.classList.remove('wlsel'));wlCards();return;}
   wlCollectDays(); if(!wlDays.length)return;
   wlDayIdx=0; box.classList.add('open'); drawWL();
   if(navigator.vibrate)navigator.vibrate(10);
@@ -1111,7 +1129,7 @@ function setNW(on){
   updateSunInfo();
   load();
   if(typeof loadWaterTemp==='function')loadWaterTemp();
-  $('wlbox').classList.remove('open');
+  $('wlbox').classList.remove('open');try{wlCards();}catch(e){}
   if(typeof loadWaterLevel==='function')loadWaterLevel();
 }
 if($('sectxt'))$('sectxt').textContent=SPOT.txt;
@@ -1175,7 +1193,7 @@ function setWS(on){
   updateSunInfo();
   load();
   if(typeof loadWaterTemp==='function')loadWaterTemp();
-  $('wlbox').classList.remove('open');
+  $('wlbox').classList.remove('open');try{wlCards();}catch(e){}
   if(typeof loadWaterLevel==='function')loadWaterLevel();
 }
 $('the').addEventListener('click',e=>{e.stopPropagation();setWS(!WEST);if(navigator.vibrate)navigator.vibrate(15);});
