@@ -287,7 +287,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.70</div>
+      <div class="ver">v0.71</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -719,8 +719,19 @@ let lpFired=false,lpTimer=null,lpStart=null;
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 async function renderShare(selSet){
   try{await document.fonts.ready;}catch(e){}
+  const keep={SPOT,LAT,LON,DATA};
+  try{return renderShareSync(selSet);}
+  finally{SPOT=keep.SPOT;LAT=keep.LAT;LON=keep.LON;DATA=keep.DATA;}
+}
+function renderShareSync(selSet){
+  // flerpunktslägen: varje dag ritas med den punkt som ligger överst på skärmen
+  const multi=!!(multiSpots()&&DATAW&&DATAW.spots);
+  const ctxs=multi?DATAW.spots.map((sp,i)=>({sp,ds:DATAW.D[i]})):[{sp:SPOT,ds:DATA}];
+  const use=x=>{SPOT=x.sp;LAT=x.sp.lat;LON=x.sp.lon;DATA=x.ds;};
   const M=20,G=12,COLS=3,W=900,CW=(W-2*M-(COLS-1)*G)/COLS,CH=172,HDR=140;
   // samla dagarna med samma logik som korten
+  const collect=ctx=>{
+  use(ctx);
   const groups=new Map();
   DATA.times.forEach((t,i)=>{const k=dayKey(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);});
   const days=[];
@@ -744,8 +755,21 @@ async function renderShare(selSet){
         });
       });
     }
-    days.push({k,idx,t0,w,best,bi,bm,bt});
+    days.push({k,idx,t0,w,best,bi,bm,bt,ctx});
   }
+  return days;
+  };
+  let days=collect(ctxs[0]);
+  if(multi){
+    const per=ctxs.map((x,i)=>new Map((i?collect(x):days).map(d=>[d.k,d])));
+    days=days.map(d=>{
+      const el=[...document.querySelectorAll(`#days .day[data-k="${d.k}"]`)].find(e=>!e.classList.contains('back')&&!e.classList.contains('back2'));
+      const tg=el&&el.querySelector('.tag');
+      const i=tg?ctxs.findIndex(x=>x.sp.tag===tg.textContent):-1;
+      return (i>=0&&per[i].get(d.k))||d;
+    });
+  }
+  use(ctxs[0]);
   const rows=Math.ceil(days.length/COLS)||1;
   const H=HDR+14+rows*(CH+G)+14;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -756,7 +780,38 @@ async function renderShare(selSet){
   if(!NORTH){
     c.fillStyle='#E84425';c.fillRect(0,0,W,H);
     c.fillStyle='#EB0D6E';c.fillRect(0,0,W,HDR);
-    c.fillStyle='#FFCB2E';c.beginPath();c.arc(W-128,HDR,74,Math.PI,2*Math.PI);c.fill();
+    const sx0=W-128,sr=74;
+    if(DORNE){
+      // Skånes flagga: röd sol med gult kors
+      c.save();c.beginPath();c.arc(sx0,HDR,sr,Math.PI,2*Math.PI);c.closePath();c.clip();
+      c.fillStyle='#D21034';c.fillRect(sx0-sr,HDR-sr,2*sr,sr);
+      c.fillStyle='#FCD116';
+      c.fillRect(sx0-sr,HDR-sr+2*sr*0.226,2*sr,2*sr*0.13);
+      c.fillRect(sx0-sr+2*sr*0.296,HDR-sr,2*sr*0.13,sr);
+      c.restore();
+    }else{
+      c.fillStyle='#FFCB2E';c.beginPath();c.arc(sx0,HDR,sr,Math.PI,2*Math.PI);c.fill();
+    }
+    if(WEST){
+      // fåglar
+      c.save();c.translate(W-330,38);c.scale(0.82,0.82);
+      c.strokeStyle='#1B1512';c.lineWidth=1.6;c.lineCap='round';
+      [[243,22,3.5],[263,32,2.5],[278,18,3],[145,12,2.5],[296,50,2],[196,8,2],[326.5,30,1.75],[116.5,40,1.75],[56,14,2]].forEach(([bx,by,h])=>{
+        c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx+h,by-h*1.4,bx+2*h,by);c.quadraticCurveTo(bx+3*h,by-h*1.4,bx+4*h,by);c.stroke();
+      });
+      c.restore();
+      // Eriksbergskranen på horisonten, till vänster om solen
+      c.save();c.translate(W-339,HDR-71);c.scale(71/70,71/70);
+      c.beginPath();c.rect(0,0,124,70);c.clip();
+      c.fillStyle='#A6101F';
+      [[[12,2],[120,2],[110,20],[12,20]],[[20,20],[30,20],[31,70],[17,70]],[[98,20],[108,20],[111,70],[97,70]]].forEach(p=>{
+        c.beginPath();p.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.fill();});
+      c.fillRect(78,-1,10,4);c.fillRect(82.4,20,1.2,18);c.fillRect(79,38,8,4);
+      c.fillStyle='#F3D9DC';c.textAlign='center';c.textBaseline='alphabetic';
+      c.font='700 7.5px Arial, Helvetica, sans-serif';c.letterSpacing='1px';
+      c.fillText('ERIKSBERG',60,15);c.letterSpacing='0px';
+      c.restore();
+    }
   }else{
     // North of the Wall: is, natthimmel med stjärnor, måne
     c.fillStyle='#C8E4F0';c.fillRect(0,0,W,H);
@@ -802,6 +857,12 @@ async function renderShare(selSet){
     c.fillText('NORTH OF THE WALL EDITION',M+6,HDR-14);
     c.letterSpacing='0px';
   }
+  if(WEST||DORNE){
+    c.font="600 13px 'IBM Plex Mono', monospace";c.fillStyle='#7A1040';
+    c.letterSpacing='2px';
+    c.fillText(WEST?'WESTEROS EDITION':'DORNE EDITION',M+6,HDR-14);
+    c.letterSpacing='0px';
+  }
   const lw=todayLight();
   c.font="500 17px 'IBM Plex Mono', monospace";c.fillStyle=NORTH?'#C8E1FA':GRAY;c.textAlign='right';
   c.fillText(`first light ${fmtHM(lw.dawn)} \u00b7 last light ${fmtHM(lw.dusk)}`,W-14,24);
@@ -817,6 +878,7 @@ async function renderShare(selSet){
   }
   const rects=[];
   days.forEach((D,n)=>{
+    use(D.ctx);
     const x=M+(n%COLS)*(CW+G),y=HDR+14+((n/COLS)|0)*(CH+G);
     const lvName=level(D.best),bg=LV[lvName];
     const dark=(lvName==='lv4'||lvName==='lv5');
@@ -828,6 +890,10 @@ async function renderShare(selSet){
     c.globalAlpha=.6;c.font="500 16px 'IBM Plex Mono', monospace";
     c.fillText(D.t0.getDate()+'/'+(D.t0.getMonth()+1),x+CW/2,y+45);
     c.globalAlpha=1;
+    if(SPOT.tag&&D.best!=null&&D.best>=SPOT.th[0]){     // punktens bokstav, som på kortet
+      c.textAlign='left';c.font="700 19px 'IBM Plex Mono', monospace";
+      c.fillText(SPOT.tag,x+14,y+24);c.textAlign='center';
+    }
     if(D.best==null){
       c.globalAlpha=.6;c.font="500 18px 'IBM Plex Mono', monospace";
       c.fillText('ingen data',x+CW/2,y+CH/2+8);c.globalAlpha=1;
