@@ -227,6 +227,25 @@ html.ws .wssub{display:block}
 html.ws .sky{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='110' viewBox='0 0 400 110'><path d='M243 22 q3.5 -4.8999999999999995 7 0 q3.5 -4.8999999999999995 7 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/><path d='M263 32 q2.5 -3.5 5 0 q2.5 -3.5 5 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/><path d='M278 18 q3.0 -4.199999999999999 6 0 q3.0 -4.199999999999999 6 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/><path d='M145 12 q2.5 -3.5 5 0 q2.5 -3.5 5 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/><path d='M296 50 q2.0 -2.8 4 0 q2.0 -2.8 4 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/><path d='M196 8 q2.0 -2.8 4 0 q2.0 -2.8 4 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/><path d='M326.5 30 q1.75 -2.4499999999999997 3.5 0 q1.75 -2.4499999999999997 3.5 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/><path d='M116.5 40 q1.75 -2.4499999999999997 3.5 0 q1.75 -2.4499999999999997 3.5 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/><path d='M56 14 q2.0 -2.8 4 0 q2.0 -2.8 4 0' fill='none' stroke='%231B1512' stroke-width='1.3' stroke-linecap='round'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='124' height='70' viewBox='0 0 124 70'><path d='M12 2 L120 2 L110 20 L12 20 Z' fill='%23A6101F'/><path d='M20 20 L30 20 L31 70 L17 70 Z' fill='%23A6101F'/><path d='M98 20 L108 20 L111 70 L97 70 Z' fill='%23A6101F'/><text x='60' y='15' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='7.5' letter-spacing='1' fill='%23F3D9DC'>ERIKSBERG</text><rect x='78' y='-1' width='10' height='4' fill='%23A6101F'/><line x1='83' y1='20' x2='83' y2='38' stroke='%23A6101F' stroke-width='1.2'/><rect x='79' y='38' width='8' height='4' fill='%23A6101F'/></svg>");background-repeat:no-repeat,no-repeat;background-position:right 0 top 0,right calc(7% + 112px) bottom 0;background-size:230px 63px,auto 50px}
 @media(max-width:480px){html.ws .sky{background-position:right 0 top 0,right calc(5% + 92px) bottom 0;background-size:200px 55px,auto 46px}}
 #the{cursor:pointer}
+
+/* ================= Dorne edition (tryck på "The" en gång till) ================= */
+.dnsub{display:none;position:absolute;left:1px;top:calc(100% + 6px);font:600 8px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#7A1040;white-space:nowrap}
+html.dn .dnsub{display:block}
+html.dn .skyw{position:relative;z-index:1}
+html.dn .sun{                       /* Skånes flagga: rött med gult kors */
+  background:
+    linear-gradient(#FCD116,#FCD116) 0 26%/100% 13% no-repeat,
+    linear-gradient(#FCD116,#FCD116) 34% 0/13% 100% no-repeat,
+    #D21034;
+}
+/* tre kort i hög */
+.dual.tri{padding:0 18px 18px 0}
+.dual.tri .day.back{width:calc(100% - 18px);height:calc(100% - 18px);z-index:1}
+.dual.tri .day.back2{position:absolute;top:18px;left:18px;width:calc(100% - 18px);height:calc(100% - 18px);z-index:0}
+.dual.tri .day.front{z-index:2}
+.dual .day.back2>*:not(.tag){visibility:hidden}
+.dual .day.back .tag,.dual .day.back2 .tag{left:auto;right:0;top:auto;bottom:12px;width:9px;padding:0;margin:0;font-size:9px;line-height:1;text-align:center}
+
 html.ws .skyw{position:relative;z-index:1}
 
 
@@ -268,9 +287,10 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.68</div>
+      <div class="ver">v0.70</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
+      <div class="dnsub">DORNE EDITION</div>
       <div class="nwsub">NORTH OF THE WALL EDITION</div>
     </header>
   </div>
@@ -310,6 +330,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
 
 <script>
 'use strict';
+const DORNE_TXT='Kullaberg 270°–360° (V–N), Kåseberga 112,5°–270° (OSO–V), Vik 22,5°–112,5° (NNO–OSO)';
 const SPOTS={
   syd: {lat:58.387,     lon:17.858,     wt:2507,  // Landsort Norra
         inSector:d=>d>=90&&d<=270, th:[1.0,1.3,1.5,1.8,2.5],
@@ -322,19 +343,30 @@ const SPOTS={
         txt:'Rörö 270°–337,5° (V–NNV), Åsa 202,5°–247,5° (SSV–VSV)'},
   asa: {lat:57.1492974, lon:11.8591082, wt:33084, tag:'Å', name:'Åsa',
         inSector:d=>d>=202.5&&d<=247.5, th:[1.5,1.8,2.0,2.4,2.9],
-        txt:'Rörö 270°–337,5° (V–NNV), Åsa 202,5°–247,5° (SSV–VSV)'}
+        txt:'Rörö 270°–337,5° (V–NNV), Åsa 202,5°–247,5° (SSV–VSV)'},
+  // Dorne edition: Skåne. Vattentemperatur från SMHI Ystad 2, inget vattenstånd.
+  kulla:{lat:56.3926432, lon:12.1498865, wt:35159, tag:'M', name:'Kullaberg',
+        inSector:d=>d>=270||d<=0, th:[1.0,1.3,1.5,1.8,2.5], txt:DORNE_TXT},
+  kase: {lat:55.3479941, lon:14.0486766, wt:35159, tag:'K', name:'Kåseberga',
+        inSector:d=>d>=112.5&&d<=270, th:[1.0,1.3,1.5,1.8,2.5], txt:DORNE_TXT},
+  vik:  {lat:55.6499695, lon:14.3892303, wt:35159, tag:'V', name:'Vik',
+        inSector:d=>d>=22.5&&d<=112.5, th:[1.0,1.3,1.5,1.8,2.5], txt:DORNE_TXT}
 };
 let WEST=/[?&#]west\b/i.test(location.search+location.hash);
 if(WEST)document.documentElement.classList.add('ws');
+let DORNE=!WEST&&/[?&#]dorne\b/i.test(location.search+location.hash);
+if(DORNE)document.documentElement.classList.add('dn');
+// flerpunktslägen: Westeros (2 punkter) och Dorne (3 punkter)
+const multiSpots=()=>WEST?[SPOTS.roro,SPOTS.asa]:DORNE?[SPOTS.kulla,SPOTS.kase,SPOTS.vik]:null;
 let DATAW=null;
 // startar i syd; ?norr i adressen startar i North of the Wall
-let NORTH=/[?&#]norr\b/i.test(location.search+location.hash);
+let NORTH=!WEST&&!DORNE&&/[?&#]norr\b/i.test(location.search+location.hash);
 if(NORTH){
   document.documentElement.classList.add('nw');
   const tc=document.querySelector('meta[name="theme-color"]');
   if(tc)tc.setAttribute('content','#0A224E');
 }
-let SPOT=WEST?SPOTS.roro:NORTH?SPOTS.norr:SPOTS.syd;
+let SPOT=WEST?SPOTS.roro:DORNE?SPOTS.kulla:NORTH?SPOTS.norr:SPOTS.syd;
 let LAT=SPOT.lat, LON=SPOT.lon;
 const CIVIL_ZENITH=96;
 const $=id=>document.getElementById(id);
@@ -383,6 +415,13 @@ function sunEvent(date,rising){
   return new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),hh,mm));
 }
 function lightWindow(date){return {dawn:sunEvent(date,true),dusk:sunEvent(date,false)};}
+// dagens ljus för raden längst ner och delningsbilden; i Dorne räknat för Ystad
+const YSTAD={lat:55.4227,lon:13.8256};
+function todayLight(){
+  if(typeof DORNE==='undefined'||!DORNE)return lightWindow(new Date());
+  const la=LAT,lo=LON; LAT=YSTAD.lat;LON=YSTAD.lon;
+  try{return lightWindow(new Date());}finally{LAT=la;LON=lo;}
+}
 
 /* ---------- helgdagar & veckor (för arbetsstrecken) ---------- */
 function easter(y){ // anonym gregoriansk algoritm
@@ -449,13 +488,13 @@ function updateNextInfo(){
 }
 let showLight=false;
 function updateSunInfo(){
-  const w=lightWindow(new Date());
+  const w=todayLight();
   $('suninfo').textContent=`first light ${fmtHM(w.dawn)} · last light ${fmtHM(w.dusk)}`;
 }
 $('suninfo').addEventListener('click',()=>{
   showLight=!showLight;
   $('suninfo').classList.toggle('on',showLight);
-  buildDays();
+  if(multiSpots()&&DATAW)composeMulti(); else buildDays();
 });
 setInterval(updateNextInfo,30e3);
 setInterval(updateSunInfo,600e3);
@@ -512,13 +551,15 @@ async function fetchDataset(){
 async function load(){
   const my=++loadSeq;
   try{
-    if(WEST){
-      SPOT=SPOTS.roro;LAT=SPOT.lat;LON=SPOT.lon;
-      const R=await fetchDataset(); if(my!==loadSeq)return;
-      SPOT=SPOTS.asa;LAT=SPOT.lat;LON=SPOT.lon;
-      const A=await fetchDataset(); if(my!==loadSeq)return;
-      DATAW={R,A};
-      composeWest();
+    const ms=multiSpots();
+    if(ms){
+      const D=[];
+      for(const sp of ms){
+        SPOT=sp;LAT=sp.lat;LON=sp.lon;
+        D.push(await fetchDataset()); if(my!==loadSeq)return;
+      }
+      DATAW={spots:ms,D};
+      composeMulti();
     }else{
       const ds=await fetchDataset(); if(my!==loadSeq)return;   // punkten byttes under hämtningen
       DATA=ds;
@@ -527,7 +568,7 @@ async function load(){
     lastFetch=Date.now();
     updateNextInfo();
   }catch(e){
-    if(WEST){SPOT=SPOTS.roro;LAT=SPOT.lat;LON=SPOT.lon;}
+    const ms=multiSpots(); if(ms){SPOT=ms[0];LAT=SPOT.lat;LON=SPOT.lon;}
     $('nextup').textContent='Fel: '+e.message;
     $('nextup').className='nextup err';
   }
@@ -667,7 +708,7 @@ function buildDays(){
       el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
     }
     el.dataset.k=k;el.dataset.best=(best==null?'':best);
-    if(WEST&&sp.tag)el.insertAdjacentHTML('afterbegin','<span class="tag">'+sp.tag+'</span>');
+    if(sp.tag)el.insertAdjacentHTML('afterbegin','<span class="tag">'+sp.tag+'</span>');
     box.appendChild(el);
   });
   try{wlCards();}catch(e){}
@@ -761,7 +802,7 @@ async function renderShare(selSet){
     c.fillText('NORTH OF THE WALL EDITION',M+6,HDR-14);
     c.letterSpacing='0px';
   }
-  const lw=lightWindow(new Date());
+  const lw=todayLight();
   c.font="500 17px 'IBM Plex Mono', monospace";c.fillStyle=NORTH?'#C8E1FA':GRAY;c.textAlign='right';
   c.fillText(`first light ${fmtHM(lw.dawn)} \u00b7 last light ${fmtHM(lw.dusk)}`,W-14,24);
   function arr(cx,cy,ang,color){
@@ -988,7 +1029,7 @@ const WL_STATION={syd:'landsort_norra',norr:'bonan_sjov'};
 let WL=null;            // {t:[ms], obs:[], short:[], long:[]}
 let wlDayIdx=-1;        // index i wlDays
 let wlDays=[];          // dagnycklar med vågor (ej pannkaka), i ordning
-function wlKeyNow(){ return WEST?null:(NORTH?'norr':'syd'); }
+function wlKeyNow(){ return (WEST||DORNE)?null:(NORTH?'norr':'syd'); }
 async function loadWaterLevel(){
   try{
     const st=WL_STATION[wlKeyNow()]; if(!st){WL=null;renderWL();return;}
@@ -1117,7 +1158,7 @@ setInterval(loadWaterLevel,20*60e3);
 /* ---------- North of the Wall: växla genom att trycka på solen/månen ---------- */
 function setNW(on){
   NORTH=on;
-  if(on&&WEST){WEST=false;document.documentElement.classList.remove('ws');updateLegend();}
+  if(on&&(WEST||DORNE)){WEST=false;DORNE=false;document.documentElement.classList.remove('ws','dn');updateLegend();}
   SPOT=on?SPOTS.norr:SPOTS.syd; LAT=SPOT.lat; LON=SPOT.lon;
   document.documentElement.classList.toggle('nw',on);
   const tc=document.querySelector('meta[name="theme-color"]');
@@ -1136,12 +1177,12 @@ if($('sectxt'))$('sectxt').textContent=SPOT.txt;
 document.querySelector('.sky').addEventListener('click',e=>{
   const r=document.querySelector('.sun').getBoundingClientRect();
   if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
-    if(WEST)setWS(false); else setNW(!NORTH);
+    if(WEST||DORNE)setRegion(''); else setNW(!NORTH);
     if(navigator.vibrate)navigator.vibrate(15);
   }
 });
 
-/* ---------- West Side: två punkter, bästa prognosen överst ---------- */
+/* ---------- Westeros / Dorne: flera punkter, bästa prognosen överst ---------- */
 const LEGEND_SYD=['🥞 < 1,0 m','1,0–1,2','1,3–1,4','1,5–1,7','1,8–2,4','≥ 2,5 m'];
 const LEGEND_WEST=['🥞 < 1,5 m','1,5–1,7','1,8–1,9','2,0–2,3','2,4–2,8','≥ 2,9 m'];
 function updateLegend(){
@@ -1150,44 +1191,57 @@ function updateLegend(){
     const b=el.querySelector('.b');el.textContent='';el.appendChild(b);el.appendChild(document.createTextNode(L[i]));
   });
 }
-function composeWest(){
-  const box=$('days');
-  const render=(sp,ds)=>{SPOT=sp;LAT=sp.lat;LON=sp.lon;DATA=ds;buildDays();return new Map([...box.children].map(el=>[el.dataset.k,el]));};
-  const rm=render(SPOTS.roro,DATAW.R), am=render(SPOTS.asa,DATAW.A);
+function composeMulti(){
+  const box=$('days'), spots=DATAW.spots;
+  const maps=spots.map((sp,i)=>{SPOT=sp;LAT=sp.lat;LON=sp.lon;DATA=DATAW.D[i];buildDays();return new Map([...box.children].map(el=>[el.dataset.k,el]));});
   box.innerHTML='';
-  const keys=[...new Set([...rm.keys(),...am.keys()])].sort();
-  const isWave=el=>el.dataset.best!==''&&parseFloat(el.dataset.best)>=SPOTS.roro.th[0];
+  const keys=[...new Set(maps.flatMap(m=>[...m.keys()]))].sort();
+  const isWave=el=>el.dataset.best!==''&&parseFloat(el.dataset.best)>=spots[0].th[0];
   keys.forEach(k=>{
-    const r=rm.get(k),a=am.get(k);
-    if(r&&a&&isWave(r)&&isWave(a)){
-      const [front,back]=parseFloat(a.dataset.best)>parseFloat(r.dataset.best)?[a,r]:[r,a];
-      const w=document.createElement('div');w.className='dual';
-      back.classList.add('back');front.classList.add('front');
-      w.appendChild(back);w.appendChild(front);
-      [front,back].forEach(el=>el.querySelector('.tag').addEventListener('click',e=>{
+    const all=maps.map(m=>m.get(k)).filter(Boolean);
+    const waves=all.filter(isWave).sort((a,b)=>parseFloat(b.dataset.best)-parseFloat(a.dataset.best));   // bäst överst
+    if(waves.length>=2){
+      const w=document.createElement('div');w.className='dual'+(waves.length>2?' tri':'');
+      const place=front=>{                  // vald punkt överst, övriga bakom i prognosordning
+        const order=[front,...waves.filter(c=>c!==front)];
+        order.forEach((c,i)=>{c.classList.remove('front','back','back2');c.classList.add(i===0?'front':i===1?'back':'back2');});
+      };
+      place(waves[0]);
+      [...waves].reverse().forEach(c=>w.appendChild(c));
+      // tryck på ett bakomliggande kort (kanten eller bokstaven) lyfter fram det
+      w.addEventListener('click',e=>{
+        const c=e.target.closest&&e.target.closest('.day');
+        if(!c||c.classList.contains('front'))return;
+        e.stopPropagation();e.preventDefault();place(c);
+        if(navigator.vibrate)navigator.vibrate(10);
+      },true);
+      // tryck på bokstaven på översta kortet bläddrar till nästa
+      waves.forEach(c=>c.querySelector('.tag').addEventListener('click',e=>{
+        if(!c.classList.contains('front'))return;
         e.stopPropagation();e.preventDefault();
-        w.querySelectorAll('.day').forEach(d=>{d.classList.toggle('front');d.classList.toggle('back');});
+        place(w.querySelector('.day.back'));
         if(navigator.vibrate)navigator.vibrate(10);
       }));
       box.appendChild(w);
     }else{
-      const el=(r&&isWave(r))?r:(a&&isWave(a))?a:(r||a);
+      const el=waves[0]||all[0];
       if(!isWave(el)){const t=el.querySelector('.tag');if(t)t.remove();}   // pannkaka: ingen bokstav
       box.appendChild(el);
     }
   });
   // referensdata för solrad och delningsbild
-  SPOT=SPOTS.roro;LAT=SPOT.lat;LON=SPOT.lon;DATA=DATAW.R;
+  SPOT=spots[0];LAT=SPOT.lat;LON=SPOT.lon;DATA=DATAW.D[0];
 }
-function setWS(on){
-  WEST=on;
-  if(on){NORTH=false;document.documentElement.classList.remove('nw');}
-  document.documentElement.classList.toggle('ws',on);
+function setRegion(r){                // '' = syd, 'west' = Westeros, 'dorne' = Dorne
+  WEST=r==='west'; DORNE=r==='dorne';
+  if(r){NORTH=false;document.documentElement.classList.remove('nw');}
+  document.documentElement.classList.toggle('ws',WEST);
+  document.documentElement.classList.toggle('dn',DORNE);
   const tc=document.querySelector('meta[name="theme-color"]');
   if(tc)tc.setAttribute('content','#EB0D6E');
-  SPOT=on?SPOTS.roro:SPOTS.syd;LAT=SPOT.lat;LON=SPOT.lon;
+  SPOT=WEST?SPOTS.roro:DORNE?SPOTS.kulla:SPOTS.syd;LAT=SPOT.lat;LON=SPOT.lon;
   if($('sectxt'))$('sectxt').textContent=SPOT.txt;
-  try{history.replaceState(null,'',location.pathname+(on?'?west':''));}catch(e){}
+  try{history.replaceState(null,'',location.pathname+(r?'?'+r:''));}catch(e){}
   $('wtrow').style.visibility='hidden';
   updateLegend();
   updateSunInfo();
@@ -1196,8 +1250,10 @@ function setWS(on){
   $('wlbox').classList.remove('open');try{wlCards();}catch(e){}
   if(typeof loadWaterLevel==='function')loadWaterLevel();
 }
-$('the').addEventListener('click',e=>{e.stopPropagation();setWS(!WEST);if(navigator.vibrate)navigator.vibrate(15);});
-if(WEST){updateLegend();if($('sectxt'))$('sectxt').textContent=SPOT.txt;}
+function setWS(on){setRegion(on?'west':'');}
+// "The": syd -> Westeros -> Dorne -> syd
+$('the').addEventListener('click',e=>{e.stopPropagation();setRegion(WEST?'dorne':DORNE?'':'west');if(navigator.vibrate)navigator.vibrate(15);});
+if(WEST||DORNE){updateLegend();if($('sectxt'))$('sectxt').textContent=SPOT.txt;}
 
 
 
