@@ -287,7 +287,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.71</div>
+      <div class="ver">v0.73</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -600,15 +600,15 @@ function effAtTime(m,t){
   if(v1==null)return v0;
   return v0+(v1-v0)*(f-i0);
 }
-function perNear(m,t){
-  const i=Math.round((t-DATA.times[0])/36e5);
-  const p=DATA[m].per;
-  return (p&&i>=0&&i<DATA.times.length)?p[i]:null;
+// värde vid närmaste hel timme; saknas det där (t.ex. sista timmen i modellens prognos) tas grannen
+function nearVal(a,t){
+  if(!a)return null;
+  const f=(t-DATA.times[0])/36e5, i=Math.round(f), j=(i===Math.floor(f))?Math.ceil(f):Math.floor(f);
+  const at=k=>(k>=0&&k<DATA.times.length)?a[k]:null;
+  const v=at(i); return v!=null?v:at(j);
 }
-function dirNear(m,t){
-  const i=Math.round((t-DATA.times[0])/36e5);
-  return (i>=0&&i<DATA.times.length)?DATA[m].dir[i]:null;
-}
+function perNear(m,t){ return nearVal(DATA[m].per,t); }
+function dirNear(m,t){ return nearVal(DATA[m].dir,t); }
 function buildDays(){
   const box=$('days');box.innerHTML='';
   const sp=SPOT;
@@ -1290,7 +1290,8 @@ function composeMulti(){
       }));
       box.appendChild(w);
     }else{
-      const el=waves[0]||all[0];
+      // pannkaksdag: kortet (och Windy-länken) tas från punkten med högst värde den dagen
+      const el=waves[0]||[...all].sort((a,b)=>(parseFloat(b.dataset.best)||0)-(parseFloat(a.dataset.best)||0))[0];
       if(!isWave(el)){const t=el.querySelector('.tag');if(t)t.remove();}   // pannkaka: ingen bokstav
       box.appendChild(el);
     }
