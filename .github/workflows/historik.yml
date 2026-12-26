@@ -1,0 +1,44 @@
+name: Historikfångaren
+
+# Sparar utfallet per timme för Stokefinders punkter i mappen historik/.
+on:
+  schedule:
+    - cron: "17 */6 * * *"      # var sjätte timme (UTC); varje körning täcker de tre senaste dygnen
+  workflow_dispatch:
+    inputs:
+      dagar:
+        description: "Antal dagar bakåt att hämta (10 första gången)"
+        default: "3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: historik
+  cancel-in-progress: false
+
+jobs:
+  fanga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hämta utfall
+        env:
+          DAGAR_BAKAT: ${{ github.event.inputs.dagar || '3' }}
+        run: python tools/historik.py
+      - name: Spara i repot
+        run: |
+          git config user.name "historikfangaren"
+          git config user.email "actions@users.noreply.github.com"
+          git add historik
+          if git diff --cached --quiet; then
+            echo "Inget nytt att spara"
+          else
+            git commit -m "Historik $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase
+            git push
+          fi
