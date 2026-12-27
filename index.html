@@ -237,6 +237,7 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #shareov.foto{justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;gap:10px}
 #shareov.foto>*{flex:none}
 #shareov.foto img{max-height:46vh}
+#shareov .both{padding-left:14px;padding-right:14px}
 #shareov .name{display:flex;align-items:center;gap:8px;color:#F5EFE6;font:500 11px 'IBM Plex Mono',monospace}
 #shareov .name input{width:210px;height:36px;padding:0 10px;border:none;border-radius:8px;background:#F5EFE6;color:#1B1512;color-scheme:light;font:600 16px 'IBM Plex Mono',monospace}
 #mapov{position:fixed;inset:0;z-index:110;background:#1B1512;color:#F5EFE6;display:flex;flex-direction:column;gap:10px;font:500 12px 'IBM Plex Mono',monospace;padding:calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
@@ -354,7 +355,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.81</div>
+      <div class="ver">v0.82</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -404,7 +405,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen. <b>Mina surfar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina surfar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -1546,7 +1547,8 @@ async function photoFlow(file){
     nm.addEventListener('input',()=>{if(shot)paint();});
     nm.addEventListener('keydown',e=>{if(e.key==='Enter')nm.blur();});
     const btns=document.createElement('div');btns.className='btns';
-    btns.innerHTML='<button class="share">Spara</button><button class="close">Stäng</button>';ov.appendChild(btns);
+    const both=vid&&navigator.canShare&&navigator.canShare({files:[file]});   // kan telefonen dela själva videon?
+    btns.innerHTML='<button class="share">Spara</button>'+(both?'<button class="share both">Dela med video</button>':'')+'<button class="close">Stäng</button>';ov.appendChild(btns);
     let blob=null,cur=sp,seq=0,pseq=0,shot=null;
     const title=()=>nm.value.trim()||cur.name;
     async function paint(){               // rita om med namnet i rutan; värdena är redan hämtade
@@ -1574,7 +1576,7 @@ async function photoFlow(file){
         ?'ingen data för '+local.getDate()+'/'+(local.getMonth()+1)+' '+local.getFullYear()+' – vågor finns från 29/7 2022'+err
         :q.name+' · '+why;
     }
-    ov.querySelector('.share').addEventListener('click',async()=>{
+    const share=async extra=>{            // extra = videon, delas efter stillbilden
       if(!blob)return;
       const q={lat:cur.lat,lon:cur.lon,name:title()}, s=shot;
       if(!Object.values(SPOTS).includes(cur)&&q.name!=='Egen plats')keepPlace(q);
@@ -1584,12 +1586,16 @@ async function photoFlow(file){
       const p=n=>String(n).padStart(2,'0');
       const name=`stokefinder_${q.name.toLowerCase().replace(/[^a-zåäö0-9]+/g,'-')}_${local.getFullYear()}${p(local.getMonth()+1)}${p(local.getDate())}_${p(local.getHours())}${p(local.getMinutes())}.jpg`;
       const f=new File([blob],name,{type:'image/jpeg'});
-      if(navigator.canShare&&navigator.canShare({files:[f]})){
-        try{await navigator.share({files:[f]});await keep();return;}catch(e){if(e&&e.name==='AbortError')return;}
+      const files=[f,...extra];
+      if(navigator.canShare&&navigator.canShare({files})){
+        try{await navigator.share({files});await keep();return;}catch(e){if(e&&e.name==='AbortError')return;}
       }
+      if(extra.length){toast('videon gick inte att dela – prova Spara');setTimeout(()=>toast(null),2500);return;}
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
       await keep();
-    });
+    };
+    ov.querySelector('.share').addEventListener('click',()=>share([]));
+    if(both)ov.querySelector('.both').addEventListener('click',()=>share([file]));
     document.body.appendChild(ov);
     await draw(sp,how);
   }catch(e){
