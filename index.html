@@ -216,6 +216,21 @@ html.nw .info summary{background:#0B2545;color:#E8F2FC}
 .tools button.on{background:#FFCB2E;color:#1B1512;box-shadow:0 0 0 2px #1B1512}
 html.nw .tools button{background:#0B2545;color:#E8F2FC}
 html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #0B2545}
+/* mina surfar: sparade foton, senaste överst */
+#surfov{position:fixed;inset:0;z-index:90;background:#1B1512;color:#F5EFE6;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:'IBM Plex Mono',monospace}
+#surfov .in{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+#surfov .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#surfov h2{font:700 24px Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;color:#FFCB2E}
+#surfov .sum{font-size:11px;opacity:.75;margin-top:2px}
+#surfov .x{width:36px;height:36px;flex:none;border:none;border-radius:50%;background:#F5EFE6;color:#1B1512;font-size:15px;cursor:pointer}
+#surfov h3{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#FFCB2E;margin:20px 0 6px}
+#surfov .row{display:flex;align-items:center;gap:12px;width:100%;padding:7px 0;border:none;border-top:1px solid rgba(245,239,230,.16);background:none;color:inherit;text-align:left;cursor:pointer;font:500 12px/1.5 'IBM Plex Mono',monospace}
+#surfov .row img{width:84px;height:63px;flex:none;object-fit:cover;border-radius:6px;background:#3D2418}
+#surfov .row b{display:block;font-size:14px}
+#surfov .row span{display:block}
+#surfov .row .cond{opacity:.75;font-size:11px}
+#surfov .none{margin-top:28px;font-size:12px;line-height:1.7;opacity:.85}
+#shareov .del{background:transparent;color:#F5EFE6;box-shadow:inset 0 0 0 1.5px rgba(245,239,230,.5)}
 /* sök datum: syns när historiken är öppen */
 .histbar{display:none;align-items:center;gap:8px;margin:0 0 10px;font:600 11px 'IBM Plex Mono',monospace;color:#1B1512}
 .histbar.on{display:flex}
@@ -315,7 +330,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.78</div>
+      <div class="ver">v0.79</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -356,6 +371,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
 <div class="tools">
   <button id="histbtn" type="button" aria-pressed="false" aria-label="Historik: visa tio dagar bakåt" title="Historik: tio dagar bakåt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.2 3.6v4.6h4.6"/><path d="M12 7.5V12l3 1.9"/></svg></button>
   <button id="photobtn" type="button" aria-label="Foto med vågor och vind som vattenmärke" title="Foto med vågor och vind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.4"/></svg></button>
+  <button id="surfbtn" type="button" aria-label="Mina surfar: sparade foton efter datum" title="Mina surfar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h4v4h-4zM3.5 15h4v4h-4zM11.5 7h9M11.5 17h9"/></svg></button>
   <input type="file" id="photoin" accept="image/*" hidden>
 </div>
 <details class="info">
@@ -364,7 +380,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position; fungerar tio dagar bakåt.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. <b>Mina surfar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -1213,16 +1229,18 @@ function readExif(buf){
   }catch(e){}
   return out;
 }
-// vågor (båda modellerna) och vind för en punkt, tio dagar bakåt och tre framåt
+// vågor (båda modellerna) och vind för en punkt: tio dagar bakåt och tre framåt,
+// eller dygnen runt fototillfället när bilden är äldre än så
 const PHCACHE=new Map();
-async function photoData(sp){
-  const key=sp.lat+','+sp.lon,c=PHCACHE.get(key);
+async function photoData(sp,ms){
+  const old=Date.now()-ms>9*864e5, utc=d=>new Date(ms+d*864e5).toISOString().slice(0,10);
+  const key=sp.lat+','+sp.lon+(old?','+utc(0):''),c=PHCACHE.get(key);
   if(c&&Date.now()-c.at<15*6e4)return c.d;
-  const q=`latitude=${sp.lat}&longitude=${sp.lon}&past_days=10&forecast_days=3&timezone=GMT&timeformat=unixtime`;
+  const q=`latitude=${sp.lat}&longitude=${sp.lon}&${old?`start_date=${utc(-1)}&end_date=${utc(1)}`:'past_days=10&forecast_days=3'}&timezone=GMT&timeformat=unixtime`;
   const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(!j.hourly||!j.hourly.time)throw new Error('tomt svar');return j.hourly;};
   const mar=m=>get(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_direction,wave_period&models=${m}`);
   const [ec,ic,wi]=await Promise.allSettled([mar('ecmwf_wam025'),mar('ewam'),
-    get(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`)]);
+    get(`https://${old?'historical-forecast-api':'api'}.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`)]);
   const ok=r=>r.status==='fulfilled'?r.value:null;
   const d={ec:ok(ec),ic:ok(ic),wind:ok(wi)};
   if(!d.ec&&!d.ic&&!d.wind)throw new Error('Hämtningen misslyckades');
@@ -1332,7 +1350,7 @@ async function photoFlow(file){
     ov.appendChild(chips);
     const btns=document.createElement('div');btns.className='btns';
     btns.innerHTML='<button class="share">Spara</button><button class="close">Stäng</button>';ov.appendChild(btns);
-    let blob=null,cur=sp,seq=0;
+    let blob=null,cur=sp,seq=0,shot=null;
     const kill=()=>{ov.remove();if(pv.src)URL.revokeObjectURL(pv.src);URL.revokeObjectURL(img.src);};
     ov.querySelector('.close').addEventListener('click',kill);
     ov.addEventListener('click',e=>{if(e.target===ov)kill();});
@@ -1342,26 +1360,31 @@ async function photoFlow(file){
       [...chips.children].forEach(b=>b.classList.toggle('on',b._sp===q));
       toast('hämtar vågor och vind …');
       let cond={wave:null,wind:null},err='';
-      try{cond=conditionsAt(await photoData(q),+time);}catch(e){err=' · '+e.message;}
+      try{cond=conditionsAt(await photoData(q,+time),+time);}catch(e){err=' · '+e.message;}
       if(my!==seq)return;
       const cv=renderPhoto(img,q,time,cond);
       const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.92));
       if(my!==seq)return;
-      blob=b; if(pv.src)URL.revokeObjectURL(pv.src); pv.src=URL.createObjectURL(b);
+      blob=b; shot={cv,cond}; if(pv.src)URL.revokeObjectURL(pv.src); pv.src=URL.createObjectURL(b);
       toast(null);
       hint.textContent=(!cond.wave&&!cond.wind)
-        ?'ingen data för '+time.getDate()+'/'+(time.getMonth()+1)+' – bara de senaste tio dagarna finns'+err
+        ?'ingen data för '+time.getDate()+'/'+(time.getMonth()+1)+' '+time.getFullYear()+' – vågor finns från 29/7 2022'+err
         :q.name+' · '+why;
     }
     ov.querySelector('.share').addEventListener('click',async()=>{
       if(!blob)return;
+      const q=cur, s=shot;
+      const keep=()=>saveSurf(`${+time}_${file.size}_${file.name}`,+time,q,s.cond,s.cv)
+        .then(()=>'sparad i Mina surfar',()=>'bilden kunde inte läggas i Mina surfar')
+        .then(m=>{toast(m);setTimeout(()=>toast(null),1800);});
       const p=n=>String(n).padStart(2,'0');
       const name=`stokefinder_${(cur.name||'').toLowerCase().replace(/[^a-zåäö0-9]+/g,'-')}_${time.getFullYear()}${p(time.getMonth()+1)}${p(time.getDate())}_${p(time.getHours())}${p(time.getMinutes())}.jpg`;
       const f=new File([blob],name,{type:'image/jpeg'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){
-        try{await navigator.share({files:[f]});return;}catch(e){if(e&&e.name==='AbortError')return;}
+        try{await navigator.share({files:[f]});await keep();return;}catch(e){if(e&&e.name==='AbortError')return;}
       }
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+      await keep();
     });
     document.body.appendChild(ov);
     await draw(sp,how);
@@ -1370,6 +1393,111 @@ async function photoFlow(file){
     alert('Kunde inte läsa bilden.');
   }
 }
+/* ---------- mina surfar: sparade foton i telefonens webbläsare (IndexedDB) ---------- */
+// 'surfar' = uppgifter + miniatyr (läses för listan), 'bilder' = själva bilden (läses en i taget)
+const MONTHS=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+let surfDbP=null;
+function surfDb(){
+  if(!surfDbP){
+    surfDbP=new Promise((ok,no)=>{
+      const r=indexedDB.open('stokefinder',1);
+      r.onupgradeneeded=()=>['surfar','bilder'].forEach(n=>r.result.createObjectStore(n,{keyPath:'id'}));
+      r.onsuccess=()=>{r.result.onclose=()=>{surfDbP=null;};ok(r.result);};
+      r.onerror=()=>no(r.error);
+    });
+    surfDbP.catch(()=>{surfDbP=null;});
+  }
+  return surfDbP;
+}
+async function surfTx(mode,fn){          // fn får transaktionen och kan lämna tillbaka en begäran
+  const db=await surfDb();
+  return new Promise((ok,no)=>{
+    const tx=db.transaction(['surfar','bilder'],mode), rq=fn(tx);
+    tx.oncomplete=()=>ok(rq?rq.result:undefined);
+    tx.onerror=tx.onabort=()=>no(tx.error);
+  });
+}
+function shrink(cv,max){
+  const k=Math.min(1,max/Math.max(cv.width,cv.height)), o=document.createElement('canvas');
+  o.width=Math.round(cv.width*k);o.height=Math.round(cv.height*k);
+  o.getContext('2d').drawImage(cv,0,0,o.width,o.height);
+  return o;
+}
+async function saveSurf(id,t,sp,cond,cv){   // samma foto igen ersätter det gamla
+  const b=await new Promise(ok=>shrink(cv,1600).toBlob(ok,'image/jpeg',.85));
+  const img=await b.arrayBuffer(), wv=cond.wave, wd=cond.wind;
+  await surfTx('readwrite',tx=>{
+    tx.objectStore('surfar').put({id,t,spot:sp.name,hs:wv?wv.hs:null,per:wv?wv.per:null,dir:wv?wv.dir:null,
+      ws:wd?wd.ws:null,wdir:wd?wd.dir:null,thumb:shrink(cv,240).toDataURL('image/jpeg',.7)});
+    tx.objectStore('bilder').put({id,img});
+  });
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});   // be webbläsaren att inte städa bort listan
+}
+const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const surfDay=t=>{const d=new Date(t);return `${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;};
+function surfCond(q){
+  const a=[];
+  if(q.hs!=null)a.push(q.hs.toFixed(1).replace('.',',')+' m'+(q.per!=null?' '+Math.round(q.per)+' s':'')+(q.dir!=null?' '+compass(q.dir):''));
+  if(q.ws!=null)a.push('vind '+Math.round(q.ws)+' m/s'+(q.wdir!=null?' '+compass(q.wdir):''));
+  return a.join(' · ')||'ingen vågdata';
+}
+async function openSurfs(){
+  let ov=$('surfov');
+  if(!ov){ov=mk('div');ov.id='surfov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Mina surfar');document.body.appendChild(ov);}
+  let list=null;
+  try{list=(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll())).sort((a,b)=>b.t-a.t);}catch(e){}
+  const box=mk('div','in'), hd=mk('div','hd'), ti=mk('div'), x=mk('button','x','\u2715');
+  const days=a=>{const n=new Set(a.map(q=>dayKey(new Date(q.t)))).size;return n+(n===1?' surfdag':' surfdagar');};
+  ti.append(mk('h2','','Mina surfar'));
+  if(list&&list.length)ti.append(mk('div','sum',days(list)+' · '+list.length+(list.length===1?' foto':' foton')));
+  x.type='button';x.setAttribute('aria-label','Stäng');x.addEventListener('click',()=>ov.remove());
+  hd.append(ti,x);box.append(hd);
+  if(!list)box.append(mk('div','none','Listan gick inte att läsa. I privat läge kan webbläsaren inte spara foton.'));
+  else if(!list.length)box.append(mk('div','none','Inga foton än. Tryck på kameran, välj ett foto och tryck Spara, så hamnar det här efter datum. Äldre foton går också bra.'));
+  else{
+    const months=new Map();
+    list.forEach(q=>{const d=new Date(q.t),k=MONTHS[d.getMonth()]+' '+d.getFullYear();if(!months.has(k))months.set(k,[]);months.get(k).push(q);});
+    months.forEach((a,k)=>{
+      box.append(mk('h3','',k+' · '+days(a)));
+      a.forEach(q=>{
+        const r=mk('button','row'), im=mk('img'), tx=mk('span');
+        r.type='button';im.src=q.thumb;im.alt='';
+        tx.append(mk('b','',surfDay(q.t)+' · '+q.spot),mk('span','','kl '+fmtHM(new Date(q.t))),mk('span','cond',surfCond(q)));
+        r.append(im,tx);r.addEventListener('click',()=>showSurf(q));box.append(r);
+      });
+    });
+  }
+  ov.replaceChildren(box);
+}
+async function showSurf(q){
+  let rec=null;
+  try{rec=await surfTx('readonly',tx=>tx.objectStore('bilder').get(q.id));}catch(e){}
+  if(!rec||$('shareov')){if(!rec)alert('Bilden gick inte att läsa.');return;}
+  const blob=new Blob([rec.img],{type:'image/jpeg'}), url=URL.createObjectURL(blob), d=new Date(q.t);
+  const ov=mk('div'), im=mk('img'), btns=mk('div','btns');ov.id='shareov';
+  im.src=url;im.alt=q.spot+' '+surfDay(q.t);
+  const kill=()=>{ov.remove();URL.revokeObjectURL(url);};
+  const btn=(cls,text,fn)=>{const b=mk('button',cls,text);b.type='button';b.addEventListener('click',fn);btns.append(b);};
+  btn('share','Dela',async()=>{
+    const f=new File([blob],`stokefinder_${dayKey(d)}.jpg`,{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f]});return;}catch(e){if(e&&e.name==='AbortError')return;}
+    }
+    const a=document.createElement('a');a.href=url;a.download=f.name;a.click();
+  });
+  btn('del','Ta bort',async()=>{
+    if(!confirm('Ta bort bilden ur Mina surfar?'))return;
+    try{await surfTx('readwrite',tx=>{tx.objectStore('surfar').delete(q.id);tx.objectStore('bilder').delete(q.id);});}
+    catch(e){alert('Bilden gick inte att ta bort.');return;}
+    kill();openSurfs();
+  });
+  btn('close','Stäng',kill);
+  ov.addEventListener('click',e=>{if(e.target===ov)kill();});
+  ov.append(im,mk('div','hint',`${surfDay(q.t)} ${d.getFullYear()} · ${q.spot}`),btns);
+  document.body.appendChild(ov);
+}
+$('surfbtn').addEventListener('click',openSurfs);
+
 $('photobtn').addEventListener('click',()=>$('photoin').click());
 $('photoin').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)photoFlow(f);});
 
@@ -1697,7 +1825,7 @@ setInterval(loadWaterTemp,20*60e3);
   addEventListener('touchstart',e=>{
     if(busy||e.touches.length!==1)return;
     if((window.scrollY||document.documentElement.scrollTop)>0)return;
-    if(document.getElementById('shareov'))return;
+    if(document.getElementById('shareov')||document.getElementById('surfov'))return;
     y0=e.touches[0].clientY;dy=0;
   },{passive:true});
   addEventListener('touchmove',e=>{
