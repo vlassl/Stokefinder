@@ -1,0 +1,37 @@
+{
+ "toro": {
+  "namn": "Torö",
+  "lat": 58.387,
+  "lon": 17.858
+ },
+ "norr": {
+  "namn": "North of the Wall",
+  "lat": 60.8760293,
+  "lon": 17.9537456
+ },
+ "roro": {
+  "namn": "Rörö",
+  "lat": 57.904209,
+  "lon": 11.0144129
+ },
+ "asa": {
+  "namn": "Åsa",
+  "lat": 57.1492974,
+  "lon": 11.8591082
+ },
+ "kullaberg": {
+  "namn": "Kullaberg",
+  "lat": 56.3926432,
+  "lon": 12.1498865
+ },
+ "kaseberga": {
+  "namn": "Kåseberga",
+  "lat": 55.3479941,
+  "lon": 14.0486766
+ },
+ "vik": {
+  "namn": "Vik",
+  "lat": 55.6499695,
+  "lon": 14.3892303
+ }
+}
