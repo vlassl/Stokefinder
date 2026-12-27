@@ -13,4 +13,5 @@ Det som är planerat men inte byggt i The Endless Stokefinder. Det som byggs str
 ## Att prova på iPhone
 
 - **Foto och delning** (2026-12-26): vattenmärket, delningsbilden och om bildens position följer med när fotot tas direkt via fotoknappen.
+- **Stillbild ur video** (2026-12-27): att rutan visas och att datum och plats följer med när videon väljs ur kamerarullen.
 - **Datumväljaren och Mina surfar** (2026-12-27): iPhones datumhjul och att listan finns kvar mellan besöken.

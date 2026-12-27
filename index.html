@@ -230,6 +230,10 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov .row span{display:block}
 #surfov .row .cond{opacity:.75;font-size:11px}
 #surfov .none{margin-top:28px;font-size:12px;line-height:1.7;opacity:.85}
+#shareov video{max-width:92%;max-height:54vh;border-radius:10px;background:#000}
+#shareov input[type=range]{width:min(92%,420px);height:32px;accent-color:#FFCB2E}
+#shareov .when{display:flex;align-items:center;gap:8px;color:#F5EFE6;font:500 11px 'IBM Plex Mono',monospace}
+#shareov .when input{height:36px;padding:0 8px;border:none;border-radius:8px;background:#F5EFE6;color:#1B1512;color-scheme:light;font:600 16px 'IBM Plex Mono',monospace}
 #shareov .del{background:transparent;color:#F5EFE6;box-shadow:inset 0 0 0 1.5px rgba(245,239,230,.5)}
 /* sök datum: syns när historiken är öppen */
 .histbar{display:none;align-items:center;gap:8px;margin:0 0 10px;font:600 11px 'IBM Plex Mono',monospace;color:#1B1512}
@@ -330,7 +334,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.79</div>
+      <div class="ver">v0.80</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -370,9 +374,9 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
 <div class="toolrow">
 <div class="tools">
   <button id="histbtn" type="button" aria-pressed="false" aria-label="Historik: visa tio dagar bakåt" title="Historik: tio dagar bakåt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.2 3.6v4.6h4.6"/><path d="M12 7.5V12l3 1.9"/></svg></button>
-  <button id="photobtn" type="button" aria-label="Foto med vågor och vind som vattenmärke" title="Foto med vågor och vind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.4"/></svg></button>
+  <button id="photobtn" type="button" aria-label="Foto eller video: stillbild med vågor och vind som vattenmärke" title="Foto eller video med vågor och vind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.4"/></svg></button>
   <button id="surfbtn" type="button" aria-label="Mina surfar: sparade foton efter datum" title="Mina surfar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h4v4h-4zM3.5 15h4v4h-4zM11.5 7h9M11.5 17h9"/></svg></button>
-  <input type="file" id="photoin" accept="image/*" hidden>
+  <input type="file" id="photoin" accept="image/*,video/*" hidden>
 </div>
 <details class="info">
   <summary aria-label="Om beräkningen och datakällorna">ⓘ</summary>
@@ -380,7 +384,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. <b>Mina surfar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen. <b>Mina surfar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -1323,23 +1327,102 @@ function renderPhoto(img,sp,time,cond){
   c.globalAlpha=1;c.shadowBlur=0;
   return cv;
 }
-async function photoFlow(file){
-  let ov=null;
+// tid och plats ur en video (mov/mp4): Apples egna uppgifter först, annars filhuvudets tid
+async function readVideoMeta(file){
+  const out={time:null,lat:null,lon:null};
   try{
-    toast('\ud83d\udcf7 läser bilden …');
-    const ex=readExif(await file.slice(0,768*1024).arrayBuffer());
+    let p=0,moov=null;
+    while(p+8<=file.size){                // hoppa mellan filens delar utan att läsa in hela videon
+      const v=new DataView(await file.slice(p,p+16).arrayBuffer());
+      let len=v.getUint32(0); const typ=v.getUint32(4);
+      if(len===1&&v.byteLength>=16)len=v.getUint32(8)*2**32+v.getUint32(12);
+      else if(len===0)len=file.size-p;
+      if(len<8)break;
+      if(typ===0x6D6F6F76){if(len<64e6)moov=await file.slice(p,p+len).arrayBuffer();break;}   // 'moov'
+      p+=len;
+    }
+    if(!moov)return out;
+    const tx=new TextDecoder('latin1').decode(moov);
+    const d=tx.match(/(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)([+-]\d\d):?(\d\d)/);
+    if(d)out.time=new Date(`${d[1]}${d[2]}:${d[3]}`);
+    const h=tx.indexOf('mvhd');
+    if((!out.time||isNaN(+out.time))&&h>0){
+      const v=new DataView(moov), sec=v.getUint8(h+4)===1?v.getUint32(h+8)*2**32+v.getUint32(h+12):v.getUint32(h+8);
+      const ms=(sec-2082844800)*1000;     // räknat från 1904
+      out.time=ms>9466848e5?new Date(ms):null;   // före år 2000: inte ifyllt
+    }
+    const g=tx.match(/([+-]\d{2}\.\d+)([+-]\d{3}\.\d+)/);
+    if(g&&(+g[1]||+g[2])){out.lat=+g[1];out.lon=+g[2];}
+  }catch(e){}
+  return out;
+}
+const isVideo=f=>/^video\//.test(f.type)||(!f.type&&/\.(mov|mp4|m4v)$/i.test(f.name));
+// välj ruta och tid ur en video; ger null om man stänger
+async function pickFrame(file){
+  const meta=await readVideoMeta(file);
+  const known=!!meta.time, start=known?meta.time:new Date(file.lastModified||Date.now());
+  const ov=document.createElement('div'), url=URL.createObjectURL(file);ov.id='shareov';
+  const v=document.createElement('video');
+  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
+  const done=()=>{ov.remove();v.removeAttribute('src');v.load();URL.revokeObjectURL(url);};
+  try{
+    await new Promise((ok,no)=>{
+      const t=setTimeout(no,20000);
+      v.onloadeddata=()=>{clearTimeout(t);ok();};v.onerror=()=>{clearTimeout(t);no();};
+      v.src=url;v.load();
+    });
+    if(!v.videoWidth)throw new Error('ingen bild');
+  }catch(e){done();throw new Error('video');}
+  try{await v.play();v.pause();}catch(e){}     // iPhone ritar ingen ruta förrän videon har startat en gång
+  const sl=document.createElement('input');sl.type='range';sl.min=0;sl.step=0.05;sl.value=0;
+  sl.max=isFinite(v.duration)?Math.max(0,v.duration-0.05):0;sl.setAttribute('aria-label','Ruta i videon');
+  let want=null;
+  const seek=t=>{if(v.seeking){want=t;return;}want=null;v.currentTime=t;};
+  v.addEventListener('seeked',()=>{if(want!=null)seek(want);});
+  sl.addEventListener('input',()=>seek(+sl.value));
+  const p2=n=>String(n).padStart(2,'0'), loc=d=>dayKey(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes());
+  const when=document.createElement('label'), wi=document.createElement('input');when.className='when';
+  wi.type='datetime-local';wi.value=loc(start);wi.max=loc(new Date());
+  when.append('SURFAD',wi);
+  const hint=document.createElement('div');hint.className='hint';
+  hint.textContent=known?'dra till rutan du vill ha':'videon saknar datum – kontrollera tiden';
+  const btns=document.createElement('div');btns.className='btns';
+  btns.innerHTML='<button class="share" type="button">Använd rutan</button><button class="close" type="button">Stäng</button>';
+  ov.append(v,sl,when,hint,btns);
+  document.body.appendChild(ov);toast(null);seek(0);
+  return new Promise((ok,no)=>{
+    btns.querySelector('.close').addEventListener('click',()=>{done();ok(null);});
+    btns.querySelector('.share').addEventListener('click',async()=>{
+      try{
+        for(let i=0;i<60&&(v.seeking||want!=null);i++)await new Promise(r=>setTimeout(r,50));
+        const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+        c.getContext('2d').drawImage(v,0,0);
+        const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.95)), at=v.currentTime;
+        const time=wi.value&&wi.value!==loc(start)?new Date(wi.value):start;
+        done();
+        ok({frame:b,at,time,lat:meta.lat,lon:meta.lon});
+      }catch(e){done();no(e);}
+    });
+  });
+}
+async function photoFlow(file){
+  let ov=null;const vid=isVideo(file);
+  try{
+    toast(vid?'\ud83c\udfac läser videon …':'\ud83d\udcf7 läser bilden …');
+    const ex=vid?await pickFrame(file):readExif(await file.slice(0,768*1024).arrayBuffer());
+    if(!ex)return;                        // stängde utan att välja ruta
     const img=new Image();
-    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=URL.createObjectURL(file);});
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=URL.createObjectURL(vid?ex.frame:file);});
     let time=ex.time;
     if(!time||isNaN(+time))time=file.lastModified?new Date(file.lastModified):new Date();
-    let pos=ex.lat!=null?{lat:ex.lat,lon:ex.lon,src:'bildens position'}:null;
+    let pos=ex.lat!=null?{lat:ex.lat,lon:ex.lon,src:vid?'videons position':'bildens position'}:null;
     if(!pos&&Math.abs(Date.now()-time)<15*6e4&&navigator.geolocation){   // nytaget foto utan position: fråga telefonen
       toast('\ud83d\udccd hämtar position …');
       pos=await new Promise(ok=>navigator.geolocation.getCurrentPosition(
         p=>ok({lat:p.coords.latitude,lon:p.coords.longitude,src:'din position'}),()=>ok(null),{timeout:8000,maximumAge:120000}));
     }
     const all=Object.values(SPOTS);
-    let sp=SPOT, how='ingen position i bilden – punkten vald efter läget i appen';
+    let sp=SPOT, how=`ingen position i ${vid?'videon':'bilden'} – punkten vald efter läget i appen`;
     if(pos){sp=all.reduce((a,b)=>distKm(pos,a)<=distKm(pos,b)?a:b);how=`närmast ${pos.src} (${Math.round(distKm(pos,sp))} km)`;}
     try{await document.fonts.ready;}catch(e){}
     ov=document.createElement('div');ov.id='shareov';
@@ -1374,7 +1457,7 @@ async function photoFlow(file){
     ov.querySelector('.share').addEventListener('click',async()=>{
       if(!blob)return;
       const q=cur, s=shot;
-      const keep=()=>saveSurf(`${+time}_${file.size}_${file.name}`,+time,q,s.cond,s.cv)
+      const keep=()=>saveSurf(`${+time}_${file.size}_${file.name}${vid?'_'+ex.at.toFixed(1):''}`,+time,q,s.cond,s.cv)
         .then(()=>'sparad i Mina surfar',()=>'bilden kunde inte läggas i Mina surfar')
         .then(m=>{toast(m);setTimeout(()=>toast(null),1800);});
       const p=n=>String(n).padStart(2,'0');
@@ -1390,7 +1473,7 @@ async function photoFlow(file){
     await draw(sp,how);
   }catch(e){
     toast(null);if(ov)ov.remove();
-    alert('Kunde inte läsa bilden.');
+    alert(vid?'Kunde inte läsa videon.':'Kunde inte läsa bilden.');
   }
 }
 /* ---------- mina surfar: sparade foton i telefonens webbläsare (IndexedDB) ---------- */
@@ -1453,7 +1536,7 @@ async function openSurfs(){
   x.type='button';x.setAttribute('aria-label','Stäng');x.addEventListener('click',()=>ov.remove());
   hd.append(ti,x);box.append(hd);
   if(!list)box.append(mk('div','none','Listan gick inte att läsa. I privat läge kan webbläsaren inte spara foton.'));
-  else if(!list.length)box.append(mk('div','none','Inga foton än. Tryck på kameran, välj ett foto och tryck Spara, så hamnar det här efter datum. Äldre foton går också bra.'));
+  else if(!list.length)box.append(mk('div','none','Inga foton än. Tryck på kameran, välj ett foto eller en video och tryck Spara, så hamnar det här efter datum. Äldre foton går också bra.'));
   else{
     const months=new Map();
     list.forEach(q=>{const d=new Date(q.t),k=MONTHS[d.getMonth()]+' '+d.getFullYear();if(!months.has(k))months.set(k,[]);months.get(k).push(q);});
