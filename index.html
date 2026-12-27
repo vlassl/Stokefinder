@@ -216,6 +216,18 @@ html.nw .info summary{background:#0B2545;color:#E8F2FC}
 .tools button.on{background:#FFCB2E;color:#1B1512;box-shadow:0 0 0 2px #1B1512}
 html.nw .tools button{background:#0B2545;color:#E8F2FC}
 html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #0B2545}
+/* sök datum: syns när historiken är öppen */
+.histbar{display:none;align-items:center;gap:8px;margin:0 0 10px;font:600 11px 'IBM Plex Mono',monospace;color:#1B1512}
+.histbar.on{display:flex}
+.histbar input{flex:0 1 158px;min-width:0;height:34px;padding:0 8px;border:none;border-radius:8px;background:#1B1512;color:#FFCB2E;color-scheme:dark;font:600 16px 'IBM Plex Mono',monospace;-webkit-appearance:none;appearance:none}
+.histbar button{height:34px;min-width:34px;padding:0 9px;border:none;border-radius:8px;background:#1B1512;color:#FFCB2E;font:600 13px 'IBM Plex Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.histbar button:disabled{opacity:.35;cursor:default}
+.histbar button[hidden]{display:none}
+html.nw .histbar{color:#0B2545}
+html.nw .histbar input,html.nw .histbar button{background:#0B2545;color:#E8F2FC}
+.days .day.hsel,.days .dual .day.front.hsel{box-shadow:0 0 0 3px #1B1512,0 6px 18px rgba(0,0,0,.3)}
+html.nw .days .day.hsel{box-shadow:0 0 0 3px #0B2545,0 6px 18px rgba(11,37,69,.3)}
+.histnone{grid-column:1/-1;padding:18px 0;text-align:center;font:500 12px 'IBM Plex Mono',monospace}
 #shareov .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px}
 #shareov .chips button{padding:6px 10px;font-size:11px;background:rgba(245,239,230,.16);color:#F5EFE6}
 #shareov .chips button.on{background:#FFCB2E;color:#1B1512}
@@ -303,7 +315,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.77</div>
+      <div class="ver">v0.78</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -316,6 +328,14 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
 
 <div class="headrow">
   <div class="nextup" id="nextup"></div>
+</div>
+
+<div class="histbar" id="histbar">
+  <label for="histdate">DATUM</label>
+  <input type="date" id="histdate">
+  <button id="histprev" type="button" aria-label="nio dagar tidigare" hidden>&#8249;</button>
+  <button id="histnext" type="button" aria-label="nio dagar senare" hidden>&#8250;</button>
+  <button id="histclear" type="button" aria-label="rensa datumet" hidden>&#10005;</button>
 </div>
 
 <div class="days" id="days"></div>
@@ -344,7 +364,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position; fungerar tio dagar bakåt.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position; fungerar tio dagar bakåt.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -512,6 +532,15 @@ function updateNextInfo(){
 }
 let showLight=false;
 let HIST=false;                 // historik: tio dagar bakåt
+let HISTDATE=null;              // sökt datum 'ÅÅÅÅ-MM-DD', annars null
+const HISTMIN='2022-07-29';       // första dagen med vågdata (ICON) hos Open-Meteo
+function addDays(k,n){const [y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d+n));}
+// nio dagar med det sökta i mitten; ligger det nära i dag slutar fönstret i dag
+function histWindow(){
+  const today=dayKey(new Date());
+  let to=addDays(HISTDATE,4); if(to>today)to=today;
+  return {from:addDays(to,-8),to};
+}
 function updateSunInfo(){
   const w=todayLight();
   $('suninfo').textContent=`first light ${fmtHM(w.dawn)} · last light ${fmtHM(w.dusk)}`;
@@ -530,6 +559,21 @@ async function fetchModel(model){
   // prova längsta horisonten först, backa om API:et nekar –
   // så följer appen automatiskt med om Open-Meteo förlänger arkivet
   let lastErr=null;
+  if(HISTDATE){
+    // unixtid: med timezone=auto får gamla datum dagens tidszon, så sommardagar hamnar en timme fel.
+    // En extra dag i var ände, eftersom API:ets dygn är UTC.
+    const w=histWindow();
+    const r=await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}`+
+      `&hourly=wave_height,wave_direction,wave_period&models=${model}&start_date=${addDays(w.from,-1)}&end_date=${addDays(w.to,1)}&timezone=GMT&timeformat=unixtime`);
+    if(!r.ok)throw new Error(`${model}: HTTP ${r.status}`);
+    const j=await r.json();
+    if(!j.hourly||!j.hourly.time)throw new Error(`${model}: tomt svar`);
+    const h=j.hourly, keep=[];
+    h.time.forEach((t,i)=>{const k=dayKey(new Date(t*1000));if(k>=w.from&&k<=w.to)keep.push(i);});
+    const cut=a=>a?keep.map(i=>a[i]):a;
+    return {hourly:{time:cut(h.time).map(t=>t*1000),wave_height:cut(h.wave_height),
+      wave_direction:cut(h.wave_direction),wave_period:cut(h.wave_period)}};
+  }
   for(const fd of [16,12,10,8,7]){
     const u=`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}`+
             `&hourly=wave_height,wave_direction,wave_period&models=${model}&forecast_days=${fd}${HIST?'&past_days=10':''}&timezone=auto`;
@@ -590,6 +634,7 @@ async function load(){
       DATA=ds;
       buildDays();
     }
+    if(HISTDATE&&!$('days').children.length)$('days').innerHTML='<div class="histnone">ingen data för de dagarna</div>';
     lastFetch=Date.now();
     updateNextInfo();
   }catch(e){
@@ -734,6 +779,7 @@ function buildDays(){
       el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
     }
     el.dataset.k=k;el.dataset.best=(best==null?'':best);
+    if(k===HISTDATE)el.classList.add('hsel');
     if(sp.tag)el.insertAdjacentHTML('afterbegin','<span class="tag">'+sp.tag+'</span>');
     box.appendChild(el);
   });
@@ -1081,9 +1127,37 @@ function toast(msg){
   t.textContent=msg;
 }
 
-/* ---------- historik: tio dagar bakåt (Open-Meteo past_days) ---------- */
+/* ---------- historik: tio dagar bakåt (Open-Meteo past_days) eller sökt datum ---------- */
+function updateHistBar(){
+  const today=dayKey(new Date()), i=$('histdate');
+  $('histbar').classList.toggle('on',HIST);
+  i.min=HISTMIN; i.max=today;
+  if(i.value!==(HISTDATE||''))i.value=HISTDATE||'';
+  ['histprev','histnext','histclear'].forEach(b=>$(b).hidden=!HISTDATE);
+  if(HISTDATE){const w=histWindow();$('histprev').disabled=w.from<=HISTMIN;$('histnext').disabled=w.to>=today;}
+}
+function setHistDate(k){
+  const today=dayKey(new Date());
+  if(k)k=k<HISTMIN?HISTMIN:k>today?today:k;
+  HISTDATE=k||null;
+  updateHistBar();
+  toast('hämtar historik …');
+  load().then(()=>toast(null),()=>toast(null));
+}
+let histTimer=null;                 // hjulet på iPhone skickar en ändring per steg: vänta tills det stannat
+$('histdate').addEventListener('change',e=>{
+  const v=e.target.value; if(v&&v<'2000')return;      // årtalet är inte färdigskrivet
+  clearTimeout(histTimer);
+  histTimer=setTimeout(()=>{if(HIST&&v!==(HISTDATE||''))setHistDate(v);},400);
+});
+$('histprev').addEventListener('click',()=>setHistDate(addDays(HISTDATE,-9)));
+$('histnext').addEventListener('click',()=>setHistDate(addDays(HISTDATE,9)));
+$('histclear').addEventListener('click',()=>setHistDate(null));
 $('histbtn').addEventListener('click',()=>{
   HIST=!HIST;
+  clearTimeout(histTimer);
+  HISTDATE=null; updateHistBar();
+  if(HIST)window.scrollTo({top:0,behavior:'smooth'});   // datumfältet och de äldsta korten ligger överst
   const b=$('histbtn');b.classList.toggle('on',HIST);b.setAttribute('aria-pressed',String(HIST));
   if(navigator.vibrate)navigator.vibrate(10);
   toast(HIST?'hämtar historik …':'döljer historik …');
