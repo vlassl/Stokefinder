@@ -231,6 +231,9 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov h3{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#FFCB2E;margin:20px 0 6px}
 #surfov .row{display:flex;align-items:center;gap:12px;width:100%;padding:7px 0;border:none;border-top:1px solid rgba(245,239,230,.16);background:none;color:inherit;text-align:left;cursor:pointer;font:500 12px/1.5 'IBM Plex Mono',monospace}
 #surfov .row img{width:84px;height:63px;flex:none;object-fit:cover;border-radius:6px;background:#3D2418}
+#surfov .more{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 9px 96px}
+#surfov .more button{padding:0;border:none;border-radius:5px;background:none;cursor:pointer;line-height:0}
+#surfov .more img{width:56px;height:42px;object-fit:cover;border-radius:5px;background:#3D2418}
 #surfov .row b{display:block;font-size:14px}
 #surfov .row span{display:block}
 #surfov .row .cond{opacity:.75;font-size:11px}
@@ -362,7 +365,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.84</div>
+      <div class="ver">v0.85</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -412,7 +415,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar. Foton med mindre än fyra timmar emellan räknas som samma sesh. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -1702,13 +1705,23 @@ function surfCond(q){
   if(q.ws!=null)a.push('vind '+Math.round(q.ws)+' m/s'+(q.wdir!=null?' '+compass(q.wdir):''));
   return a.join(' · ')||'ingen vågdata';
 }
+// foton med mindre än fyra timmar till närmast föregående är samma sesh; senaste sesh först, bilderna inom den i tidsordning
+const SESHGAP=4*36e5;
+function groupSeshar(list){
+  const out=[];
+  [...list].sort((a,b)=>a.t-b.t).forEach(q=>{
+    const g=out[out.length-1];
+    if(g&&q.t-g[g.length-1].t<SESHGAP)g.push(q);else out.push([q]);
+  });
+  return out.reverse();
+}
 async function openSurfs(){
   let ov=$('surfov');
   if(!ov){ov=mk('div');ov.id='surfov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Mina seshar');document.body.appendChild(ov);}
   let list=null;
-  try{list=(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll())).sort((a,b)=>b.t-a.t);}catch(e){}
+  try{list=(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll()));list=groupSeshar(list);}catch(e){list=null;}
   const box=mk('div','in'), hd=mk('div','hd'), ti=mk('div'), x=mk('button','x','\u2715'), kn=mk('div','kn'), plus=mk('button','plus');
-  const days=a=>{const n=new Set(a.map(q=>dayKey(surfT(q)))).size;return n+(n===1?' surfdag':' surfdagar');};
+  const days=a=>{const n=new Set(a.map(g=>dayKey(surfT(g[0])))).size;return n+(n===1?' surfdag':' surfdagar');};
   ti.append(mk('h2','','Mina seshar'));
   if(list&&list.length)ti.append(mk('div','sum',days(list)+' · '+list.length+(list.length===1?' sesh':' seshar')));
   x.type='button';x.setAttribute('aria-label','Stäng');x.addEventListener('click',()=>ov.remove());
@@ -1720,15 +1733,25 @@ async function openSurfs(){
   else if(!list.length)box.append(mk('div','none','Inga seshar än. Tryck på plus för att lägga till en utan foto. Eller tryck på kameran på startsidan, välj ett foto eller en video och tryck Spara. Äldre seshar går också bra.'));
   else{
     const months=new Map();
-    list.forEach(q=>{const d=surfT(q),k=MONTHS[d.getMonth()]+' '+d.getFullYear();if(!months.has(k))months.set(k,[]);months.get(k).push(q);});
+    list.forEach(g=>{const d=surfT(g[0]),k=MONTHS[d.getMonth()]+' '+d.getFullYear();if(!months.has(k))months.set(k,[]);months.get(k).push(g);});
     months.forEach((a,k)=>{
       box.append(mk('h3','',k+' · '+days(a)));
-      a.forEach(q=>{
-        const r=mk('button','row'), im=mk('img'), tx=mk('span');
+      a.forEach(g=>{
+        const q=g.find(p=>!String(p.id).startsWith('sesh_'))||g[0];   // ett riktigt foto går före affischen
+        const r=mk('button','row'), im=mk('img'), tx=mk('span'), t0=fmtHM(surfT(g[0])), t1=fmtHM(surfT(g[g.length-1]));
         r.type='button';im.src=q.thumb;im.alt='';
-        tx.append(mk('b','',surfDay(q)+' · '+q.spot),mk('span','','kl '+fmtHM(surfT(q))),mk('span','cond',surfCond(q)));
-        if(q.note)tx.append(mk('span','note','\u201d'+q.note+'\u201d'));
+        tx.append(mk('b','',surfDay(g[0])+' · '+[...new Set(g.map(p=>p.spot))].join(' + ')),
+          mk('span','','kl '+t0+(t1!==t0?'–'+t1:'')),mk('span','cond',surfCond(q)));
+        [...new Set(g.map(p=>p.note).filter(Boolean))].forEach(n=>tx.append(mk('span','note','\u201d'+n+'\u201d')));
         r.append(im,tx);r.addEventListener('click',()=>showSurf(q));box.append(r);
+        if(g.length>1){                   // seshens övriga bilder
+          const st=mk('div','more');
+          g.filter(p=>p!==q).forEach(p=>{
+            const b=mk('button'), i=mk('img');b.type='button';b.setAttribute('aria-label',p.spot+' kl '+fmtHM(surfT(p)));
+            i.src=p.thumb;i.alt='';b.append(i);b.addEventListener('click',()=>showSurf(p));st.append(b);
+          });
+          box.append(st);
+        }
       });
     });
   }
@@ -1751,7 +1774,7 @@ async function showSurf(q){
     const a=document.createElement('a');a.href=url;a.download=f.name;a.click();
   });
   btn('del','Ta bort',async()=>{
-    if(!confirm('Ta bort seshen ur Mina seshar?'))return;
+    if(!confirm('Ta bort den här bilden ur Mina seshar?'))return;
     try{await surfTx('readwrite',tx=>{tx.objectStore('surfar').delete(q.id);tx.objectStore('bilder').delete(q.id);});}
     catch(e){alert('Bilden gick inte att ta bort.');return;}
     kill();openSurfs();
