@@ -271,13 +271,14 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #statov .val button{min-height:36px;padding:0 12px;border-radius:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #statov .vy{display:flex;margin-top:20px;border-radius:10px;overflow:hidden}
 #statov .vy button{flex:1;height:40px}
-#statov .stor{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-#statov .stor div{background:#2A211C;border-radius:10px;padding:8px 10px;font-size:11px;min-width:0}
-#statov .stor b{display:block;font:700 34px/1.25 Oswald,'Arial Narrow',sans-serif}
+#statov .stor{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+#statov .stor div{background:#2A211C;border-radius:10px;padding:8px;font-size:11px;min-width:0}
+#statov .stor b{display:block;white-space:nowrap;font:700 30px/1.25 Oswald,'Arial Narrow',sans-serif}
 #statov .mening{margin-top:10px}
 #statov table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
 #statov th,#statov td{padding:7px 0 7px 6px;text-align:right;border-top:1px solid rgba(245,239,230,.16);font-weight:500}
-#statov thead th{border-top:none;font-size:10px;opacity:.75}
+#statov thead svg{width:18px;height:18px;margin:0 0 2px auto}
+#statov thead th{vertical-align:bottom;border-top:none;font-size:10px;opacity:.75}
 #statov th:first-child,#statov td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
 #statov tr.noll td{opacity:.5}
 #statov tr.sum td{font-weight:700;color:#FFCB2E;border-top:2px solid rgba(245,239,230,.4)}
@@ -310,7 +311,7 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #shareov .pad.dock{position:fixed;left:0;right:0;width:auto;max-width:none;border-radius:0;z-index:3;padding:8px 10px;box-shadow:0 -4px 16px rgba(0,0,0,.4)}
 #shareov .pad div{display:flex;align-items:center;gap:2px}
 #shareov .pad div+div{margin-top:7px}
-#shareov .pad span{flex:none;width:36px;font:600 9px 'IBM Plex Mono',monospace;text-align:center;line-height:1.2}
+#shareov .pad span{flex:none;width:42px;font:600 9px 'IBM Plex Mono',monospace;text-align:center;line-height:1.2}
 #shareov .pad span svg{display:block;margin:0 auto 1px;width:20px;height:20px}
 #shareov .pad button{flex:1 1 0;min-width:0;height:40px;padding:0;border-radius:6px;font-size:13px;background:rgba(245,239,230,.16);color:#F5EFE6;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #shareov .pad button.on{background:#FFCB2E;color:#1B1512}
@@ -435,7 +436,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.94</div>
+      <div class="ver">v0.95</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -484,7 +485,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen i Mina seshar lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar och betyg 1–10 för punch och glas. Mölle och Skäret delar punkt för vågor och vind. Statistik visar seshar och surfdagar per månad, år och spot, och hur stor andel av de surfbara dagarna du surfade. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Öppna en bild och svep åt sidan för att bläddra, eller tryck Ändra för att rätta tid, plats och namn. En sesh utan foto får en bild med platsens motiv, som du kan byta mot ett foto när som helst. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen i Mina seshar lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar och betyg 1–10 för punch, glas och åklängd. Mölle och Skäret delar punkt för vågor och vind. Statistik visar seshar och surfdagar per månad, år och spot, hur stor andel av de surfbara dagarna du surfade och hur bra det var. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Öppna en bild och svep åt sidan för att bläddra, eller tryck Ändra för att rätta tid, plats och namn. En sesh utan foto får en bild med platsens motiv, som du kan byta mot ett foto när som helst. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -1472,14 +1473,21 @@ async function readVideoMeta(file){
   return out;
 }
 const locInput=d=>dayKey(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');   // värde för datetime-local
-// betyg 1–10: punch (boxhandske) och glas (vattenglas)
+// betyg 1–10: punch (boxhandske), glas (vattenglas) och åklängd (tre streck, kortast överst)
 const BETYG={
   punch:['Punch','<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><path d="M7 16.500V13C5.500 11.500 5 9.500 5 7.500 5 3.500 8 1 12.500 1S20 3.500 20 7.500c0 3.500-1.500 5.500-2.500 7v2Z" fill="#EB0D6E"/><path d="M7.500 13.500C4 13.500 2 11.500 2 9s1.500-3.500 3.200-3.500S8 7 8.500 8.200c.8 1.500 2.500 1.800 4.500 1.800" fill="#EB0D6E" stroke="#1B1512" stroke-width="1.300" stroke-linecap="round"/><path d="M6.500 15.500h11.500V18H6.500Z" fill="#F5EFE6"/><path d="M6.500 18h11.500l.8 4.500H5.700Z" fill="#EB0D6E"/></g></svg>'],
-  glas:['Glas','<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.900 7.500h10.200l-.9 9.700H5.800Z" fill="#5CC3E8"/><path d="M4 2h12l-1.500 16h-9Z" fill="none" stroke="#F5EFE6" stroke-width="1.500" stroke-linejoin="round"/></svg>']
+  glas:['Glas','<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.900 7.500h10.200l-.9 9.700H5.800Z" fill="#5CC3E8"/><path d="M4 2h12l-1.500 16h-9Z" fill="none" stroke="#F5EFE6" stroke-width="1.500" stroke-linejoin="round"/></svg>'],
+  ak:['Åklängd','<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4.500H17.500M7.500 10H17.500M2.500 15.500H17.500" fill="none" stroke="#FFCB2E" stroke-width="2.600" stroke-linecap="round"/></svg>']
 };
+const VIKT={punch:.4,glas:.3,ak:.3};      // det samlade betyget; saknas ett betyg delar de andra på vikten
+const seshBetyg=(g,k)=>{const q=mainPic(g);return (q[k]?q:g.find(p=>p[k])||{})[k]||null;};   // den stora bildens betyg, annars seshens första
+function samlatBetyg(v){
+  const ks=Object.keys(VIKT).filter(k=>v[k]!=null), w=ks.reduce((a,k)=>a+VIKT[k],0);
+  return w?ks.reduce((a,k)=>a+VIKT[k]*v[k],0)/w:null;
+}
 // knappsatsen dyker upp när kommentaren skrivs; samma siffra igen tar bort betyget
 function ratePad(note,val,changed){
-  const pad=document.createElement('div'), v={punch:val&&val.punch||null,glas:val&&val.glas||null};pad.className='pad';
+  const pad=document.createElement('div'), v=Object.fromEntries(Object.keys(BETYG).map(k=>[k,val&&val[k]||null]));pad.className='pad';
   Object.entries(BETYG).forEach(([k,[namn,ikon]])=>{
     const r=document.createElement('div'), l=document.createElement('span'), bs=[];
     l.innerHTML=ikon;l.append(namn);r.append(l);r.setAttribute('role','group');r.setAttribute('aria-label',namn);
@@ -1513,7 +1521,7 @@ function ratePad(note,val,changed){
     if(vv)place();
   });
   note.addEventListener('blur',()=>{if(vv)place();});
-  if(v.punch||v.glas)pad.classList.add('on');
+  if(Object.values(v).some(Boolean))pad.classList.add('on');
   pad.val=v;
   return pad;
 }
@@ -1934,7 +1942,7 @@ async function saveSurf(id,t,sp,cond,cv,off,note,bet,raw){   // samma foto igen 
   const img=await b.arrayBuffer(), wv=cond.wave, wd=cond.wind;
   await surfTx('readwrite',tx=>{
     const st=tx.objectStore('surfar'), old=st.get(id);
-    old.onsuccess=()=>st.put({id,t,foto:!!raw,mv:1,model:wv&&wv.model||null,grp:old.result&&old.result.grp||null,off:off==null?null:off,note:note||'',punch:bet&&bet.punch||null,glas:bet&&bet.glas||null,spot:sp.name,lat:sp.lat,lon:sp.lon,hs:wv?wv.hs:null,per:wv?wv.per:null,dir:wv?wv.dir:null,
+    old.onsuccess=()=>st.put({id,t,foto:!!raw,mv:1,model:wv&&wv.model||null,grp:old.result&&old.result.grp||null,off:off==null?null:off,note:note||'',punch:bet&&bet.punch||null,glas:bet&&bet.glas||null,ak:bet&&bet.ak||null,spot:sp.name,lat:sp.lat,lon:sp.lon,hs:wv?wv.hs:null,per:wv?wv.per:null,dir:wv?wv.dir:null,
       ws:wd?wd.ws:null,wdir:wd?wd.dir:null,thumb:shrink(cv,240).toDataURL('image/jpeg',.7)});
     tx.objectStore('bilder').put(rent?{id,img,raw:rent}:{id,img});
   });
@@ -2062,8 +2070,8 @@ async function openSurfs(){
         const r=mk('button','row'), im=mk('img'), tx=mk('span'), z=g[g.length-1], t0=fmtHM(surfT(g[0])), t1=fmtHM(surfT(z)), lang=z.t-g[0].t>12*36e5&&surfDay(z)!==surfDay(g[0]);
         r.type='button';im.src=q.thumb;im.alt='';
         const tid=mk('span','tid');tid.append(mk('span','','kl '+t0+(lang?' – '+surfDay(z)+' kl '+t1:t1!==t0?'–'+t1:'')));
-        Object.entries(BETYG).forEach(([k,[namn,ikon]])=>{   // den stora bildens betyg, annars seshens första
-          const v=(q[k]?q:g.find(p=>p[k])||{})[k];
+        Object.entries(BETYG).forEach(([k,[namn,ikon]])=>{
+          const v=seshBetyg(g,k);
           if(!v)return;
           const e=mk('span','bet');e.innerHTML=ikon;e.append(String(v));e.title=namn+' '+v+' av 10';e.setAttribute('role','img');e.setAttribute('aria-label',e.title);tid.append(e);
         });
@@ -2142,13 +2150,16 @@ function samlaStat(list,spot){            // seshar och surfdagar, för en spot 
   const sesh=[], dagar=new Map(), punkter=new Set();
   list.forEach(g=>{
     const ps=g.filter(q=>!spot||q.spot===spot);if(!ps.length)return;
-    sesh.push(seshDag(g,ps[0]));
+    const bt=Object.fromEntries(Object.keys(BETYG).map(k=>[k,seshBetyg(ps,k)]));bt.tot=samlatBetyg(bt);
+    sesh.push({d:seshDag(g,ps[0]),bt,q:mainPic(ps)});
     ps.forEach(q=>{const d=seshDag(g,q),p=punktFor(q);if(!dagar.has(d))dagar.set(d,new Set());if(p){dagar.get(d).add(p);punkter.add(p);}});
   });
   return {sesh,dagar,punkter:[...punkter]};
 }
 function raknaStat(m,pre,ar){             // pre = '2026-03' eller '2026', '' = alla år i listan
-  const med=k=>k.startsWith(pre), r={sesh:m.sesh.filter(med).length,dagar:[...m.dagar.keys()].filter(med).length,bara:null,tagna:0,andel:null};
+  const med=k=>k.startsWith(pre), ss=m.sesh.filter(x=>med(x.d)), r={sesh:ss.length,bt:{},bast:null,dagar:[...m.dagar.keys()].filter(med).length,bara:null,tagna:0,andel:null};
+  [...Object.keys(BETYG),'tot'].forEach(k=>{const a=ss.map(x=>x.bt[k]).filter(v=>v!=null);r.bt[k]=a.length?a.reduce((x,y)=>x+y,0)/a.length:null;});
+  r.bast=ss.filter(x=>x.bt.tot!=null).sort((a,b)=>b.bt.tot-a.bt.tot||b.q.t-a.q.t)[0]||null;
   const y=pre?[+pre.slice(0,4)]:ar;
   if(!m.punkter.length||!y.every(q=>m.punkter.every(k=>nivaer.get(k+q))))return r;
   const bra=new Set();let data=false;
@@ -2165,23 +2176,24 @@ function raknaStat(m,pre,ar){             // pre = '2026-03' eller '2026', '' = 
   return r;
 }
 const pct=v=>v==null?'–':v>0&&v<.005?'<1 %':Math.round(v*100)+' %';
-function statGraf(rader,procent){         // staplar per månad eller år; rader = [[etikett, värden]]
+const n1=v=>v==null?'–':v.toFixed(1).replace('.',',');
+function statGraf(rader,vy){         // staplar per månad eller år; rader = [[etikett, värden]]
   const W=360,H=210,x0=26,y0=182,h=162,n=rader.length,bw=(W-x0)/Math.max(n,3);
-  const varde=r=>procent?(r.andel||0)*100:Math.max(r.sesh,r.dagar,r.bara||0), hogst=Math.max(...rader.map(r=>varde(r[1])));
-  const steg=[1,2,5,10,20,25,50,100,200].find(q=>q*4>=hogst)||500, topp=Math.max(steg*4,4), Y=v=>y0-h*v/topp;
+  const procent=vy==='procent', betyg=vy==='betyg', ant=betyg?5:4, varde=r=>betyg?r.bt.tot||0:procent?(r.andel||0)*100:Math.max(r.sesh,r.dagar,r.bara||0), hogst=Math.max(...rader.map(r=>varde(r[1])));
+  const steg=[1,2,5,10,20,25,50,100,200].find(q=>q*4>=hogst)||500, topp=betyg?10:Math.max(steg*4,4), Y=v=>y0-h*v/topp;
   let o='';
-  for(let i=0;i<=4;i++){const v=topp*i/4;if(procent&&v>100)break;
+  for(let i=0;i<=ant;i++){const v=topp*i/ant;if(procent&&v>100)break;
     o+=`<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F5EFE6" stroke-opacity="${i?.14:.5}"/><text x="${x0-5}" y="${Y(v)+3.500}" text-anchor="end" font-size="9.500" fill="#F5EFE6" fill-opacity=".75">${v}</text>`;}
   const bar=(x,w,v,f)=>v?`<rect x="${x.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(y0-Y(v)).toFixed(1)}" rx="2" fill="${f}"/>`:'';
   rader.forEach(([e,r],i)=>{
     const w=Math.min(bw,60), x=x0+bw*i+(bw-w)/2, mitt=x+w/2;
-    if(procent){
+    if(procent||betyg){
       o+=bar(x+w*.14,w*.72,varde(r),'#FFCB2E');
-      if(r.andel)o+=`<text x="${mitt}" y="${Y(varde(r))-4}" text-anchor="middle" font-size="10" font-weight="600" fill="#F5EFE6">${Math.round(varde(r))}</text>`;
+      if(varde(r))o+=`<text x="${mitt}" y="${Y(varde(r))-4}" text-anchor="middle" font-size="10" font-weight="600" fill="#F5EFE6">${betyg?n1(varde(r)):Math.round(varde(r))}</text>`;
     }else o+=bar(x+w*.06,w*.88,r.bara,'#14724F')+bar(x+w*.17,w*.3,r.dagar,'#FFCB2E')+bar(x+w*.53,w*.3,r.sesh,'#FF5FA2');
     o+=`<text x="${mitt}" y="${H-12}" text-anchor="middle" font-size="10.500" fill="#F5EFE6">${e}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${procent?'Andel av de surfbara dagarna i procent':'Antal surfbara dagar, surfdagar och seshar'}" font-family="'IBM Plex Mono',monospace">${o}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${betyg?'Samlat betyg, 0 till 10':procent?'Andel av de surfbara dagarna i procent':'Antal surfbara dagar, surfdagar och seshar'}" font-family="'IBM Plex Mono',monospace">${o}</svg>`;
 }
 function openStat(list){
   $('statov')?.remove();
@@ -2205,6 +2217,15 @@ function openStat(list){
     });
     t.append(th,tb);return t;
   };
+  const betygstabell=(rubrik,rader,summa)=>{
+    const t=mk('table'), h=mk('tr'), th=mk('thead'), tb=mk('tbody');
+    [rubrik,...Object.values(BETYG),'Betyg'].forEach(n=>{const c=mk('th','',Array.isArray(n)?n[0]:n);c.scope='col';if(Array.isArray(n))c.insertAdjacentHTML('afterbegin',n[1]);h.append(c);});th.append(h);
+    [...rader,['Snitt',summa]].forEach(([n,r],i)=>{
+      const tr=mk('tr',i===rader.length?'sum':'');
+      [n,...[...Object.keys(BETYG),'tot'].map(k=>n1(r.bt[k]))].forEach(v=>tr.append(mk('td','',v)));tb.append(tr);
+    });
+    t.append(th,tb);return t;
+  };
   const forklaring=()=>{const d=mk('div','forkl');[['#14724F','surfbara dagar'],['#FFCB2E','surfdagar'],['#FF5FA2','seshar']].forEach(([f,t])=>{const s=mk('span'),i=mk('i');i.style.background=f;s.append(i,t);d.append(s);});return d;};
   const rita=()=>{
     const m=samlaStat(list,STAT.spot), ar=allaAr, pre=STAT.ar?String(STAT.ar):'', tot=raknaStat(m,pre,ar), idag=dayKey(new Date()), kort=STAT.vy!=='tabell';
@@ -2214,23 +2235,32 @@ function openStat(list){
     box.append(hd,val('val',[...ar.map(q=>[q,String(q)]),...(ar.length>1?[['','Alla år']]:[])],'ar'));
     if(spotar.length>1)box.append(val('val',[['','Alla spots'],...spotar.map(n=>[n,n])],'spot'));
     const st=mk('div','stor');
-    [[tot.sesh,tot.sesh===1?'sesh':'seshar'],[tot.dagar,tot.dagar===1?'surfdag':'surfdagar'],[pct(tot.andel),'av surfbara dagar']].forEach(([v,t])=>{const d=mk('div');d.append(mk('b','',String(v)),t);st.append(d);});
+    [[tot.sesh,tot.sesh===1?'sesh':'seshar'],[tot.dagar,tot.dagar===1?'surfdag':'surfdagar'],[pct(tot.andel),'av surfbara dagar'],[n1(tot.bt.tot),'i betyg']].forEach(([v,t])=>{const d=mk('div');d.append(mk('b','',String(v)),t);st.append(d);});
     box.append(st);
     const vantar=m.punkter.length&&(STAT.ar?[STAT.ar]:ar).some(q=>m.punkter.some(k=>!nivaer.get(k+q)));
     box.append(mk('div','mening',!m.punkter.length?'Egna platser har ingen gräns för vad som är surfbart, så andelen går inte att räkna.'
       :vantar?(fel?'De surfbara dagarna gick inte att hämta. Stäng och öppna statistiken igen om en stund.':'Räknar surfbara dagar …')
       :tot.bara==null?'Vågdata finns först från 29 juli 2022.'
       :`Du surfade ${tot.tagna} av ${tot.bara} surfbara dagar${STAT.spot?'':m.punkter.length>1?' på dina spots':''}.`));
-    box.append(val('vy',[['tabell','Tabell'],['antal','Graf'],['procent','Procent']],'vy'));
+    box.append(val('vy',[['tabell','Tabell'],['antal','Graf'],['procent','Procent'],['betyg','Betyg']],'vy'));
     const rader=STAT.ar?MONTHS.map((n,i)=>[n,pre+'-'+String(i+1).padStart(2,'0')]).filter(r=>r[1]<=idag.slice(0,7)||kort).map(([n,p])=>[kort?n[0].toUpperCase():n,raknaStat(m,p,ar)])
       :[...ar].sort((a,b)=>kort?a-b:b-a).map(q=>[String(q),raknaStat(m,String(q),ar)]);
-    if(kort){const d=mk('div');d.innerHTML=statGraf(rader,STAT.vy==='procent');box.append(d);if(STAT.vy==='antal')box.append(forklaring());}
+    const betyg=STAT.vy==='betyg', satta=r=>r[1].bt.tot!=null;
+    if(betyg&&tot.bt.tot==null)box.append(mk('div','mening','Inga betyg här än. Öppna en sesh i listan och tryck i kommentarsrutan, så kommer siffrorna för punch, glas och åklängd fram.'));
+    else if(betyg){
+      const d=mk('div'), q=tot.bast.q;d.innerHTML=statGraf(rader,'betyg');
+      box.append(d,mk('div','mening',`Bästa seshen: ${surfDay(q)} ${surfT(q).getFullYear()}, ${q.spot} (${n1(tot.bast.bt.tot)}).`));
+      box.append(betygstabell(STAT.ar?'Månad':'År',(STAT.ar?MONTHS.map((n,i)=>[n,rader[i][1]]):rader).filter(satta),tot));
+    }
+    else if(kort){const d=mk('div');d.innerHTML=statGraf(rader,STAT.vy);box.append(d);if(STAT.vy==='antal')box.append(forklaring());}
     else box.append(tabell(STAT.ar?'Månad':'År',rader,tot));
     if(!STAT.spot&&spotar.length>1){
-      const per=spotar.map(n=>[n,raknaStat(samlaStat(list,n),pre,ar)]).filter(r=>r[1].sesh);
+      const per=spotar.map(n=>[n,raknaStat(samlaStat(list,n),pre,ar)]).filter(r=>r[1].sesh&&(!betyg||satta(r)));
+      if(betyg)per.sort((a,b)=>b[1].bt.tot-a[1].bt.tot);
       if(per.length){
         box.append(mk('h3','','Per spot'));
-        if(!kort)box.append(tabell('Spot',per));
+        if(betyg)box.append(betygstabell('Spot',per,tot));
+        else if(!kort)box.append(tabell('Spot',per));
         else{
           const storst=Math.max(1,...per.map(([,r])=>Math.max(r.bara||0,r.dagar)));
           per.forEach(([n,r])=>{
@@ -2243,7 +2273,7 @@ function openStat(list){
         }
       }
     }
-    box.append(mk('p','fot','Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Alla spots räknar dagar då minst en av dina platser var surfbar. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
+    box.append(mk('p','fot',betyg?'Betyget väger ihop punch (40 %), glas (30 %) och åklängd (30 %) per sesh. Saknas ett av dem delar de andra på vikten. Snittet räknas över de seshar som har betyg.':'Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Alla spots räknar dagar då minst en av dina platser var surfbar. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
     ov.replaceChildren(box);ov.scrollTop=y;
   };
   async function visa(){
