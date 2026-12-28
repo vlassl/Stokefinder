@@ -278,25 +278,25 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #statov .stor div{background:#2A211C;border-radius:10px;padding:8px;font-size:11px;min-width:0}
 #statov .stor b{display:block;white-space:nowrap;font:700 30px/1.25 Oswald,'Arial Narrow',sans-serif}
 #statov .mening{margin-top:10px}
-#statov table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
+#statov table{table-layout:fixed;width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
 #statov th,#statov td{padding:7px 0 7px 6px;text-align:right;border-top:1px solid rgba(245,239,230,.16);font-weight:500}
 #statov thead svg{width:18px;height:18px;margin:0 0 2px auto}
 #statov thead th{vertical-align:bottom;border-top:none;font-size:10px;opacity:.75}
 #statov th:first-child,#statov td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
+#statov th:first-child{width:31%}
+#statov .fem th:nth-child(4){width:18%}
+@media(max-width:360px){#statov table{font-size:11px}#statov th,#statov td{padding-left:3px}#statov thead th{font-size:9px}}
 #statov tr.noll td{opacity:.5}
 #statov tr.sum td{font-weight:700;color:#FFCB2E;border-top:2px solid rgba(245,239,230,.4)}
 #statov .fall{display:block;width:100%;margin:-7px 0;padding:7px 0;background:none;color:inherit;font:inherit;text-align:left;white-space:nowrap}
 #statov .fall::before{content:'';display:inline-block;margin-right:6px;border:4px solid transparent;border-left:6px solid #FFCB2E;border-right:0}
 #statov .fall[aria-expanded=true]::before{transform:rotate(90deg)}
 #statov tr.kan{cursor:pointer}
-#statov tr.ut td{border-top:none;padding:0 0 8px 12px;text-align:left}
-#statov tr.ut div{display:flex;justify-content:space-between;gap:12px;padding:3px 10px;background:#2A211C}
-#statov tr.ut div:first-child{padding-top:7px;border-radius:8px 8px 0 0}
-#statov tr.ut div:last-child{padding-bottom:7px;border-radius:0 0 8px 8px}
-#statov tr.ut div:only-child{border-radius:8px}
-#statov tr.ut .omr{color:#FFCB2E}
-#statov tr.ut b{font-weight:600;overflow-wrap:anywhere;min-width:0}
-#statov tr.ut span{flex:none}
+#statov tr.ut td{border-top:none;padding-top:4px;padding-bottom:4px;background:#2A211C}
+#statov tr.ut td:first-child{padding-left:14px;font-weight:600}
+#statov tr.ut.omr td{color:#FFCB2E}
+#statov tr.kan+tr.ut td{padding-top:8px}
+#statov tr.ut.sist td{padding-bottom:9px}
 #statov svg{display:block;width:100%;height:auto;margin-top:12px}
 #statov .forkl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:11px}
 #statov .forkl i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -451,7 +451,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.01</div>
+      <div class="ver">v1.02</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2242,31 +2242,31 @@ function openStat(list){
     return OMRADEN.filter(o=>o[1].some(k=>p.has(k))).map(([n,o])=>[n,samlaStat(list,'',o)]);
   };
   const oppna=new Set();                  // utfällda månader och år
-  const fall=(tb,tr,pre)=>{               // tryck på raden: vilka spots och hur många gånger
-    const c=tr.firstChild, k=mk('button','fall',c.textContent), ut=mk('tr','ut'), td=mk('td');
-    const rad=(cls,n,{sesh:g,bara})=>{const d=mk('div',cls);d.append(mk('b','',n),mk('span','',g+(g===1?' gång':' gånger')+(bara==null?'':' / '+bara+(bara===1?' möjlig':' möjliga'))));td.append(d);};
-    spotar.filter(n=>!STAT.spot||n===STAT.spot).map(n=>[n,raknaStat(samlaStat(list,n),pre)]).filter(r=>r[1].sesh).sort((a,b)=>b[1].sesh-a[1].sesh).forEach(r=>rad('',...r));
-    omraden(pre).forEach(([n,m])=>rad('omr',n,raknaStat(m,pre)));
-    td.colSpan=tr.children.length;ut.append(td);k.type='button';c.replaceChildren(k);tr.classList.add('kan');
-    const lage=()=>{ut.hidden=!oppna.has(pre);k.setAttribute('aria-expanded',!ut.hidden);};
+  const fall=(tb,tr,pre,celler)=>{        // tryck på raden: varje spot och område, i samma kolumner
+    const c=tr.firstChild, k=mk('button','fall',c.textContent);
+    const ut=[...spotar.filter(n=>!STAT.spot||n===STAT.spot).map(n=>['',n,raknaStat(samlaStat(list,n),pre)]).filter(r=>r[2].sesh).sort((a,b)=>b[2].sesh-a[2].sesh),
+      ...omraden(pre).map(([n,m])=>['omr',n,raknaStat(m,pre)])].map(([cls,n,r])=>{const t=mk('tr','ut '+cls);[n,...celler(r)].forEach(v=>t.append(mk('td','',String(v))));return t;});
+    if(ut.length)ut[ut.length-1].classList.add('sist');
+    k.type='button';c.replaceChildren(k);tr.classList.add('kan');
+    const lage=()=>{const o=oppna.has(pre);ut.forEach(t=>{t.hidden=!o;});k.setAttribute('aria-expanded',o);};
     tr.addEventListener('click',()=>{if(!oppna.delete(pre))oppna.add(pre);lage();});
-    lage();tb.append(ut);
+    lage();tb.append(...ut);
   };
   const tabell=(rubrik,rader,summa)=>{
-    const t=mk('table'), h=mk('tr'), th=mk('thead'), tb=mk('tbody');
+    const t=mk('table','fem'), h=mk('tr'), th=mk('thead'), tb=mk('tbody'), celler=r=>[r.sesh,r.dagar,r.bara==null?'–':r.bara,pct(r.andel),n1(r.bt.tot)];
     [rubrik,'Seshar','Dagar','Surfbara','Andel','Betyg'].forEach(n=>{const c=mk('th','',n);c.scope='col';h.append(c);});th.append(h);
     [...rader,...(summa?[['Totalt',summa]]:[])].forEach(([n,r,pre],i)=>{
       const tr=mk('tr',i===rader.length?'sum':r.sesh||r.dagar?'':'noll');
-      [n,r.sesh,r.dagar,r.bara==null?'–':r.bara,pct(r.andel),n1(r.bt.tot)].forEach(v=>tr.append(mk('td','',String(v))));tb.append(tr);if(pre&&r.sesh)fall(tb,tr,pre);
+      [n,...celler(r)].forEach(v=>tr.append(mk('td','',String(v))));tb.append(tr);if(pre&&r.sesh)fall(tb,tr,pre,celler);
     });
     t.append(th,tb);return t;
   };
   const betygstabell=(rubrik,rader,summa)=>{
-    const t=mk('table'), h=mk('tr'), th=mk('thead'), tb=mk('tbody');
+    const t=mk('table'), h=mk('tr'), th=mk('thead'), tb=mk('tbody'), celler=r=>[...Object.keys(BETYG),'tot'].map(k=>n1(r.bt[k]));
     [rubrik,...Object.values(BETYG),'Betyg'].forEach(n=>{const c=mk('th','',Array.isArray(n)?n[0]:n);c.scope='col';if(Array.isArray(n))c.insertAdjacentHTML('afterbegin',n[1]);h.append(c);});th.append(h);
     [...rader,['Snitt',summa]].forEach(([n,r,pre],i)=>{
       const tr=mk('tr',i===rader.length?'sum':'');
-      [n,...[...Object.keys(BETYG),'tot'].map(k=>n1(r.bt[k]))].forEach(v=>tr.append(mk('td','',v)));tb.append(tr);if(pre)fall(tb,tr,pre);
+      [n,...celler(r)].forEach(v=>tr.append(mk('td','',v)));tb.append(tr);if(pre)fall(tb,tr,pre,celler);
     });
     t.append(th,tb);return t;
   };
