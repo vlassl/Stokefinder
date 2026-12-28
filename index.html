@@ -448,7 +448,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.99</div>
+      <div class="ver">v1.00</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -497,7 +497,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen i Mina seshar lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar och betyg 1–10 för punch, glas och åklängd. Mölle och Skäret delar punkt för vågor och vind. Statistik visar seshar och surfdagar per månad, år och spot, hur stor andel av de surfbara dagarna du surfade och hur bra det var. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Öppna en bild och svep åt sidan för att bläddra, eller tryck Ändra för att rätta tid, plats och namn. En sesh utan foto får en bild med platsens motiv, som du kan byta mot ett foto när som helst. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen i Mina seshar lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar och betyg 1–10 för punch, glas och åklängd. Mölle och Skäret delar punkt för vågor och vind, och likaså Skuggans, Rocky och Kapplasse i North of the Wall. Statistik visar seshar och surfdagar per månad, år och spot, hur stor andel av de surfbara dagarna du surfade och hur bra det var. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Öppna en bild och svep åt sidan för att bläddra, eller tryck Ändra för att rätta tid, plats och namn. En sesh utan foto får en bild med platsens motiv, som du kan byta mot ett foto när som helst. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -512,7 +512,7 @@ const SPOTS={
   syd: {lat:58.387,     lon:17.858,     wt:2507,  name:'Torö', // Landsort Norra
         inSector:d=>d>=90&&d<=270, th:[1.0,1.3,1.5,1.8,2.5],
         txt:'90°–270°, dvs. öst till väst via syd'},
-  norr:{lat:60.8760293, lon:17.9537456, wt:33003, name:'North of the Wall', // Finngrundet Vågboj
+  norr:{lat:60.8760293, lon:17.9537456, wt:33003, name:'Skuggans', // Finngrundet Vågboj; området heter North of the Wall, punkten delas med Rocky och Kapplasse
         inSector:d=>d>=315||d<=45, th:[1.0,1.3,1.5,1.8,2.5],
         txt:'315°–45°, dvs. nordväst till nordost via nord'},
   roro:{lat:57.9042090, lon:11.0144129, wt:33084, tag:'R', name:'Rörö',
@@ -531,6 +531,8 @@ const SPOTS={
 };
 // orter att välja för foton och seshar som delar vågor och vind med en punkt ovan; at = ortens eget läge, för närmast-valet
 const ORTER=[
+  {lat:SPOTS.norr.lat, lon:SPOTS.norr.lon, name:'Rocky'},
+  {lat:SPOTS.norr.lat, lon:SPOTS.norr.lon, name:'Kapplasse'},
   {lat:SPOTS.kulla.lat, lon:SPOTS.kulla.lon, name:'Skäret', at:{lat:56.2667,lon:12.6}}
 ];
 let WEST=/[?&#]west\b/i.test(location.search+location.hash);
@@ -1804,7 +1806,7 @@ async function photoFlow(file,edit){     // utan fil: sesh utan foto. edit = spa
       pos=await new Promise(ok=>navigator.geolocation.getCurrentPosition(
         p=>ok({lat:p.coords.latitude,lon:p.coords.longitude,src:'din position'}),()=>ok(null),{timeout:8000,maximumAge:120000}));
     }
-    const known=[...Object.values(SPOTS).flatMap(q=>q===SPOTS.kulla?[q,...ORTER]:[q])], names=new Set(known.map(q=>q.name));
+    const known=[...Object.values(SPOTS).flatMap(q=>[q,...ORTER.filter(o=>o.lat===q.lat&&o.lon===q.lon)])], names=new Set(known.map(q=>q.name));
     const all=[...known,...ownPlaces().filter(q=>!names.has(q.name))], away=q=>distKm(pos,q.at||q);
     let local=wall(time,off);
     let sp=SPOT, how=`ingen position i ${vid?'videon':'bilden'} – punkten vald efter läget i appen`;
@@ -1815,6 +1817,8 @@ async function photoFlow(file,edit){     // utan fil: sesh utan foto. edit = spa
       how=man?'ändra plats, namn eller tid':'nytt foto – seshens plats och tid är kvar';
     }
     if(pos){sp=all.reduce((a,b)=>away(a)<=away(b)?a:b);const km=Math.round(away(sp));how=`närmast ${pos.src} (${km} km)`;
+      const lika=all.filter(q=>away(q)===away(sp));if(lika.length>1)how='välj rätt spot: '+lika.map(q=>q.name).join(', ');   // spots utan eget läge går inte att skilja åt
+
       if(km>60){sp={lat:pos.lat,lon:pos.lon,name:'Egen plats'};all.push(sp);how=pos.src+' – skriv platsens namn i rutan';}   // långt från alla punkter: ta värdena där bilden togs
     }
     try{await document.fonts.ready;}catch(e){}
@@ -2158,7 +2162,7 @@ async function hamtaNivaer(k,y){
   return ny;
 }
 const nivaFor=(k,dag)=>{const c=nivaer.get(k+dag.slice(0,4)), n=c&&c.s?dagNr(c.a,dag):-1;return c&&n>=0&&n<c.s.length?c.s[n]:'-';};
-const OMRADEN=[['Hela GBG',['roro','asa']],['Hela Skåne',['kulla','kase','vik']]];   // de andra kusterna har bara en punkt
+const OMRADEN=[['Hela North of the Wall',['norr']],['Hela GBG',['roro','asa']],['Hela Skåne',['kulla','kase','vik']]];   // Torö är både spot och område
 // seshar och surfdagar, för en spot, alla spots eller ett område. man = månad -> punkterna som räknas då:
 // de man surfade på, eller med område alla punkter där
 function samlaStat(list,spot,omr){
@@ -2247,10 +2251,10 @@ function openStat(list){
   };
   const tabell=(rubrik,rader,summa)=>{
     const t=mk('table'), h=mk('tr'), th=mk('thead'), tb=mk('tbody');
-    [rubrik,'Seshar','Surfdagar','Surfbara','Andel'].forEach(n=>{const c=mk('th','',n);c.scope='col';h.append(c);});th.append(h);
+    [rubrik,'Seshar','Dagar','Surfbara','Andel','Betyg'].forEach(n=>{const c=mk('th','',n);c.scope='col';h.append(c);});th.append(h);
     [...rader,...(summa?[['Totalt',summa]]:[])].forEach(([n,r,pre],i)=>{
       const tr=mk('tr',i===rader.length?'sum':r.sesh||r.dagar?'':'noll');
-      [n,r.sesh,r.dagar,r.bara==null?'–':r.bara,pct(r.andel)].forEach(v=>tr.append(mk('td','',String(v))));tb.append(tr);if(pre&&r.sesh)fall(tb,tr,pre);
+      [n,r.sesh,r.dagar,r.bara==null?'–':r.bara,pct(r.andel),n1(r.bt.tot)].forEach(v=>tr.append(mk('td','',String(v))));tb.append(tr);if(pre&&r.sesh)fall(tb,tr,pre);
     });
     t.append(th,tb);return t;
   };
@@ -2311,7 +2315,7 @@ function openStat(list){
         }
       }
     }
-    box.append(mk('p','fot',betyg?'Betyget väger ihop punch (40 %), glas (30 %) och åklängd (30 %) per sesh. Saknas ett av dem delar de andra på vikten. Snittet räknas över de seshar som har betyg.':'Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Bara spots du surfade på räknas, och bara de månader du var där; har du varit på flera räknas dagen om minst en av dem var surfbar. Året är summan av månaderna. Fäller du ut en månad ser du varje spot och hela kusten för sig. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
+    box.append(mk('p','fot',betyg?'Betyget väger ihop punch (40 %), glas (30 %) och åklängd (30 %) per sesh. Saknas ett av dem delar de andra på vikten. Snittet räknas över de seshar som har betyg.':'Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Bara spots du surfade på räknas, och bara de månader du var där; har du varit på flera räknas dagen om minst en av dem var surfbar. Året är summan av månaderna. Fäller du ut en månad ser du varje spot och hela kusten för sig. Betyg är snittet av det sammanvägda betyget för punch, glas och åklängd. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
     ov.replaceChildren(box);ov.scrollTop=y;
   };
   async function visa(){
