@@ -12,6 +12,8 @@ Det som är planerat men inte byggt i The Endless Stokefinder. Det som byggs str
 
 ## Att prova på iPhone
 
+- **Välj, slå ihop och dela seshar** (2026-12-28): att bocka för rader och små bilder med fingret och att knappen längst ner går fri från hemstrecket.
+- **Sesh utan foto** (2026-12-27): plusknappen, datumhjulet och kommentarfältet med tangentbordet uppe.
 - **Kartan för egen plats** (2026-12-27): dra och nypa i kartan, och att platsen finns kvar till nästa foto.
 - **Dela med video** (2026-12-27): att stillbilden och videon kommer fram tillsammans i Meddelanden och WhatsApp.
 - **Foto och delning** (2026-12-26): vattenmärket, delningsbilden och om bildens position följer med när fotot tas direkt via fotoknappen.

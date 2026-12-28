@@ -234,6 +234,22 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov .more{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 9px 96px}
 #surfov .more button{padding:0;border:none;border-radius:5px;background:none;cursor:pointer;line-height:0}
 #surfov .more img{width:56px;height:42px;object-fit:cover;border-radius:5px;background:#3D2418}
+#surfov .val{height:36px;flex:none;border:none;border-radius:18px;padding:0 14px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 13px 'IBM Plex Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#surfov .val:active{opacity:.6}
+#surfov.sel .in{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+#surfov.sel .plus,#surfov.sel .x{display:none}
+#surfov .row,#surfov .more button{-webkit-tap-highlight-color:transparent}
+#surfov.sel .on img{outline:3px solid #FFCB2E;outline-offset:-3px}
+#surfov.sel .row,#surfov.sel .more button{position:relative}
+#surfov.sel .row::before,#surfov.sel .more button::before{content:'';position:absolute;z-index:1;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #F5EFE6;background:rgba(27,21,18,.45);font:700 13px/16px 'IBM Plex Mono',monospace;text-align:center;color:#1B1512}
+#surfov.sel .row::before{left:5px;top:50%;margin-top:6px}
+#surfov.sel .more button::before{left:3px;bottom:3px}
+#surfov.sel .row.on::before,#surfov.sel .more button.on::before{content:'\2713';background:#FFCB2E;border-color:#FFCB2E}
+#surfov .bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#1B1512;border-top:1px solid rgba(245,239,230,.25);text-align:center}
+#surfov.sel .bar{display:block}
+#surfov .bar p{margin:0 0 8px;font-size:11px;line-height:1.5;opacity:.85}
+#surfov .bar button{width:100%;max-width:420px;height:44px;border:none;border-radius:10px;background:#EB0D6E;color:#F5EFE6;font:700 15px 'IBM Plex Mono',monospace;cursor:pointer}
+#surfov .bar button:disabled{background:rgba(245,239,230,.16);color:rgba(245,239,230,.5)}
 #surfov .row b{display:block;font-size:14px}
 #surfov .row span{display:block}
 #surfov .row .cond{opacity:.75;font-size:11px}
@@ -365,7 +381,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.85</div>
+      <div class="ver">v0.86</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -415,7 +431,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar. Foton med mindre än fyra timmar emellan räknas som samma sesh. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -1690,7 +1706,8 @@ async function saveSurf(id,t,sp,cond,cv,off,note){   // samma foto igen ersätte
   const b=await new Promise(ok=>shrink(cv,1600).toBlob(ok,'image/jpeg',.85));
   const img=await b.arrayBuffer(), wv=cond.wave, wd=cond.wind;
   await surfTx('readwrite',tx=>{
-    tx.objectStore('surfar').put({id,t,off:off==null?null:off,note:note||'',spot:sp.name,lat:sp.lat,lon:sp.lon,hs:wv?wv.hs:null,per:wv?wv.per:null,dir:wv?wv.dir:null,
+    const st=tx.objectStore('surfar'), old=st.get(id);
+    old.onsuccess=()=>st.put({id,t,grp:old.result&&old.result.grp||null,off:off==null?null:off,note:note||'',spot:sp.name,lat:sp.lat,lon:sp.lon,hs:wv?wv.hs:null,per:wv?wv.per:null,dir:wv?wv.dir:null,
       ws:wd?wd.ws:null,wdir:wd?wd.dir:null,thumb:shrink(cv,240).toDataURL('image/jpeg',.7)});
     tx.objectStore('bilder').put({id,img});
   });
@@ -1705,15 +1722,39 @@ function surfCond(q){
   if(q.ws!=null)a.push('vind '+Math.round(q.ws)+' m/s'+(q.wdir!=null?' '+compass(q.wdir):''));
   return a.join(' · ')||'ingen vågdata';
 }
-// foton med mindre än fyra timmar till närmast föregående är samma sesh; senaste sesh först, bilderna inom den i tidsordning
+// foton med mindre än fyra timmar till närmast föregående är samma sesh; senaste sesh först, bilderna inom den i tidsordning.
+// grp = sesh som är vald för hand och går före tiden; ett nytt foto utan grp går med i seshen närmast före eller efter
 const SESHGAP=4*36e5;
 function groupSeshar(list){
-  const out=[];
+  const out=[], byGrp=new Map();let last=null, lt=0;      // last = gruppen för närmast föregående foto
   [...list].sort((a,b)=>a.t-b.t).forEach(q=>{
-    const g=out[out.length-1];
-    if(g&&q.t-g[g.length-1].t<SESHGAP)g.push(q);else out.push([q]);
+    const near=last&&q.t-lt<SESHGAP;let g;
+    if(q.grp){
+      g=byGrp.get(q.grp);
+      const free=near&&!last.some(p=>p.grp);              // foton utan eget val strax före följer med hit
+      if(!g){g=free?last:[];if(!free)out.push(g);byGrp.set(q.grp,g);}
+      else if(free&&g!==last){g.push(...last);out.splice(out.indexOf(last),1);}
+    }else if(near)g=last;
+    else{g=[];out.push(g);}
+    g.push(q);last=g;lt=q.t;
   });
-  return out.reverse();
+  out.forEach(g=>g.sort((a,b)=>a.t-b.t));
+  return out.sort((a,b)=>b[0].t-a[0].t);
+}
+// de valda bilderna blir en egen sesh; är valet precis en hel sesh blir varje bild sin egen.
+// Bilderna som blir kvar i berörda seshar får också ett fast val, annars drar tiden ihop dem igen
+async function regroup(list,sel){
+  const hit=list.filter(g=>g.some(q=>sel.has(q.id))), base=Date.now().toString(36);let n=0;
+  const nytt=()=>'g'+base+'_'+(n++), val=new Map();
+  if(hit.length===1&&hit[0].every(q=>sel.has(q.id)))hit[0].forEach(q=>val.set(q.id,nytt()));
+  else{
+    const ny=nytt();
+    hit.forEach(g=>{const kvar=nytt();g.forEach(q=>val.set(q.id,sel.has(q.id)?ny:kvar));});
+  }
+  await surfTx('readwrite',tx=>{
+    const st=tx.objectStore('surfar');
+    val.forEach((grp,id)=>{const rq=st.get(id);rq.onsuccess=()=>{if(rq.result)st.put({...rq.result,grp});};});
+  });
 }
 async function openSurfs(){
   let ov=$('surfov');
@@ -1721,14 +1762,39 @@ async function openSurfs(){
   let list=null;
   try{list=(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll()));list=groupSeshar(list);}catch(e){list=null;}
   const box=mk('div','in'), hd=mk('div','hd'), ti=mk('div'), x=mk('button','x','\u2715'), kn=mk('div','kn'), plus=mk('button','plus');
-  const days=a=>{const n=new Set(a.map(g=>dayKey(surfT(g[0])))).size;return n+(n===1?' surfdag':' surfdagar');};
+  // foton efter midnatt hör till kvällen före; en ihopslagen sesh över flera dagar räknar varje dag
+  const days=a=>{const n=new Set(a.flatMap(g=>g.filter(q=>q===g[0]||q.t-g[0].t>12*36e5).map(q=>dayKey(surfT(q))))).size;return n+(n===1?' surfdag':' surfdagar');};
   ti.append(mk('h2','','Mina seshar'));
   if(list&&list.length)ti.append(mk('div','sum',days(list)+' · '+list.length+(list.length===1?' sesh':' seshar')));
   x.type='button';x.setAttribute('aria-label','Stäng');x.addEventListener('click',()=>ov.remove());
   plus.type='button';plus.title='Lägg till sesh';plus.setAttribute('aria-label','Lägg till sesh utan foto');
   plus.innerHTML='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 2v14M2 9h14"/></svg>';
   plus.addEventListener('click',()=>{if(!$('shareov'))photoFlow(null);});
-  kn.append(plus,x);hd.append(ti,kn);box.append(hd);
+  // välj bilder för att slå ihop eller dela seshar
+  const sel=new Set(), marks=[], pick=mk('button','val','Välj'), bar=mk('div','bar'), bt=mk('p'), bb=mk('button');
+  const on=()=>ov.classList.contains('sel');
+  const paint=()=>{
+    marks.forEach(([el,a])=>{const v=on()&&a.every(q=>sel.has(q.id));el.classList.toggle('on',v);if(on())el.setAttribute('aria-pressed',v);else el.removeAttribute('aria-pressed');});
+    const hit=(list||[]).filter(g=>g.some(q=>sel.has(q.id))), hel=hit.length===1&&hit[0].every(q=>sel.has(q.id));
+    bb.disabled=!hit.length||(hel&&hit[0].length<2);
+    bb.textContent=hit.length>1||bb.disabled?'Slå ihop':hel?'Dela upp':'Gör till egen sesh';
+    bt.textContent=!hit.length?'Välj rader att slå ihop, eller bilder att dela av.':hit.length>1?'De valda bilderna blir en sesh.'
+      :bb.disabled?'Välj en rad till för att slå ihop.':hel?'Varje bild blir en egen sesh. Avmarkera de små bilder som ska höra ihop.':'De valda bilderna blir en egen sesh.';
+  };
+  const tap=(a,open)=>()=>{
+    if(!on()){open();return;}
+    const all=a.every(q=>sel.has(q.id));a.forEach(q=>all?sel.delete(q.id):sel.add(q.id));paint();
+  };
+  ov.classList.remove('sel');pick.type=bb.type='button';
+  pick.addEventListener('click',()=>{sel.clear();pick.textContent=ov.classList.toggle('sel')?'Klar':'Välj';paint();});
+  bb.addEventListener('click',async()=>{
+    bb.disabled=true;
+    try{await regroup(list,sel);}catch(e){alert('Ändringen gick inte att spara.');paint();return;}
+    const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;
+  });
+  bar.append(bt,bb);
+  if(list&&list.flat().length>1)kn.append(pick);
+  kn.append(plus,x);hd.append(ti,kn);box.append(hd,bar);
   if(!list)box.append(mk('div','none','Listan gick inte att läsa. I privat läge kan webbläsaren inte spara foton.'));
   else if(!list.length)box.append(mk('div','none','Inga seshar än. Tryck på plus för att lägga till en utan foto. Eller tryck på kameran på startsidan, välj ett foto eller en video och tryck Spara. Äldre seshar går också bra.'));
   else{
@@ -1738,17 +1804,17 @@ async function openSurfs(){
       box.append(mk('h3','',k+' · '+days(a)));
       a.forEach(g=>{
         const q=g.find(p=>!String(p.id).startsWith('sesh_'))||g[0];   // ett riktigt foto går före affischen
-        const r=mk('button','row'), im=mk('img'), tx=mk('span'), t0=fmtHM(surfT(g[0])), t1=fmtHM(surfT(g[g.length-1]));
+        const r=mk('button','row'), im=mk('img'), tx=mk('span'), z=g[g.length-1], t0=fmtHM(surfT(g[0])), t1=fmtHM(surfT(z)), lang=z.t-g[0].t>12*36e5&&surfDay(z)!==surfDay(g[0]);
         r.type='button';im.src=q.thumb;im.alt='';
         tx.append(mk('b','',surfDay(g[0])+' · '+[...new Set(g.map(p=>p.spot))].join(' + ')),
-          mk('span','','kl '+t0+(t1!==t0?'–'+t1:'')),mk('span','cond',surfCond(q)));
+          mk('span','','kl '+t0+(lang?' – '+surfDay(z)+' kl '+t1:t1!==t0?'–'+t1:'')),mk('span','cond',surfCond(q)));
         [...new Set(g.map(p=>p.note).filter(Boolean))].forEach(n=>tx.append(mk('span','note','\u201d'+n+'\u201d')));
-        r.append(im,tx);r.addEventListener('click',()=>showSurf(q));box.append(r);
+        r.append(im,tx);r.addEventListener('click',tap(g,()=>showSurf(q)));marks.push([r,g]);box.append(r);
         if(g.length>1){                   // seshens övriga bilder
           const st=mk('div','more');
           g.filter(p=>p!==q).forEach(p=>{
             const b=mk('button'), i=mk('img');b.type='button';b.setAttribute('aria-label',p.spot+' kl '+fmtHM(surfT(p)));
-            i.src=p.thumb;i.alt='';b.append(i);b.addEventListener('click',()=>showSurf(p));st.append(b);
+            i.src=p.thumb;i.alt='';b.append(i);b.addEventListener('click',tap([p],()=>showSurf(p)));marks.push([b,[p]]);st.append(b);
           });
           box.append(st);
         }
