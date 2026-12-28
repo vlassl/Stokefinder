@@ -306,6 +306,17 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #statov .stapel p span{flex:none}
 #statov .spar{position:relative;height:12px;border-radius:4px;overflow:hidden}
 #statov .spar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+#surfov .synk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:11px}
+#surfov .synk span{flex:1 1 110px;opacity:.75}
+#surfov .synk .val{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#surfov.sel .synk{display:none}
+#statov .konto{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+#statov .konto p{margin:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#statov .konto button{height:46px;border-radius:10px}
+#statov .konto button:disabled{opacity:.5}
+#statov .konto input{height:46px;box-sizing:border-box;width:100%;border:1px solid rgba(245,239,230,.4);border-radius:10px;padding:0 12px;background:#2A211C;color:#F5EFE6;font:500 16px 'IBM Plex Mono',monospace}
+#statov .mening+.stapel{margin-top:10px}
+#statov .kfel{min-height:18px;color:#FFCB2E}
 #statov .fot{margin-top:22px;font-size:11px;line-height:1.6;opacity:.75}
 #shareov video{max-width:92%;max-height:54vh;border-radius:10px;background:#000}
 #shareov input[type=range]{width:min(92%,420px);height:32px;accent-color:#FFCB2E}
@@ -451,7 +462,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.03</div>
+      <div class="ver">v1.04</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -1660,7 +1671,12 @@ function rentFoto(img){
 }
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});
 async function sparatFoto(q){             // äldre foton har bara bilden med vattenmärke: täck den gamla texten
-  const r=await surfTx('readonly',tx=>tx.objectStore('bilder').get(q.id)), u=URL.createObjectURL(new Blob([r.raw||r.img],{type:'image/jpeg'}));
+  let r=await surfTx('readonly',tx=>tx.objectStore('bilder').get(q.id));
+  if(!r){                                 // från molnet: bara miniatyren finns här
+    const i=await loadImg(q.thumb),k=1200/Math.max(i.width,i.height),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    r={img:await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))};
+  }
+  const u=URL.createObjectURL(new Blob([r.raw||r.img],{type:'image/jpeg'}));
   try{
     const cv=rentFoto(await loadImg(u));
     if(!r.raw){const h=Math.round(Math.min(cv.width,cv.height)/30*6.9),c=cv.getContext('2d');c.fillStyle='#1B1512';c.fillRect(0,cv.height-h,cv.width,h);}
@@ -1941,11 +1957,11 @@ function surfDb(){
   }
   return surfDbP;
 }
-async function surfTx(mode,fn){          // fn får transaktionen och kan lämna tillbaka en begäran
+async function surfTx(mode,fn,franMolnet){          // fn får transaktionen och kan lämna tillbaka en begäran
   const db=await surfDb();
   return new Promise((ok,no)=>{
     const tx=db.transaction(['surfar','bilder'],mode), rq=fn(tx);
-    tx.oncomplete=()=>ok(rq?rq.result:undefined);
+    tx.oncomplete=()=>{ok(rq?rq.result:undefined);if(mode==='readwrite'&&!franMolnet)synkSnart();};   // varje ändring synkas
     tx.onerror=tx.onabort=()=>no(tx.error);
   });
 }
@@ -2076,7 +2092,7 @@ async function openSurfs(){
   const cam=mk('button','plus cam');cam.type='button';cam.title='Lägg till foto eller video';cam.setAttribute('aria-label','Lägg till foto eller video');
   cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.600-2.200h6.800L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.400"/></svg>';
   cam.addEventListener('click',()=>{if($('shareov'))return;fotoTill=null;$('photoin').click();});
-  kn.append(cam,plus,x);hd.append(ti,kn);box.append(hd);if(sub.childNodes.length)box.append(sub);box.append(bar);
+  kn.append(cam,plus,x);hd.append(ti,kn);box.append(hd);if(sub.childNodes.length)box.append(sub);box.append(synkRad(),bar);
   if(!list)box.append(mk('div','none','Listan gick inte att läsa. I privat läge kan webbläsaren inte spara foton.'));
   else if(!list.length)box.append(mk('div','none','Inga seshar än. Tryck på kameran, välj ett foto eller en video och tryck Spara. Eller tryck på plus för att lägga till en sesh utan foto. Äldre seshar går också bra.'));
   else{
@@ -2111,6 +2127,195 @@ async function openSurfs(){
   }
   ov.replaceChildren(box);
 }
+/* ---------- molnet: frivillig inloggning, synk av seshar (utan stora bilder) och topplista ---------- */
+// nyckeln är publik; det är databasens egna regler som avgör vem som får läsa och skriva vad
+const MOLN='https://qrlgqhanzgfqzcriquen.supabase.co', MOLNKEY='sb_publishable_tVRfqo3pAJxvoHcfUM4Vow_ffWEmMaF', TOPPSTART=2027;
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}};
+const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const konto=()=>lsGet('moln',null);        // {at, rt, exp, uid, epost, namn}
+async function molnFetch(p,{method='GET',body,token,prefer}={}){
+  const h={apikey:MOLNKEY};if(token)h.Authorization='Bearer '+token;if(body)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;
+  const r=await fetch(MOLN+p,{method,headers:h,body:body&&JSON.stringify(body),cache:'no-store'}), t=await r.text();
+  let j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j&&(j.msg||j.message||j.error_description)||'HTTP '+r.status),{status:r.status,code:j&&(j.error_code||j.code)||''});
+  return j;
+}
+const sparaKonto=(j,k)=>{const n={...k,at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id||k.uid};lsSet('moln',n);return n;};
+async function molnToken(){              // förnyar inloggningen; en flik i taget, för förnyelsen går bara att använda en gång
+  const fornya=async()=>{
+    const k=konto();if(!k)throw new Error('utloggad');
+    if(k.exp-Date.now()>6e4)return k.at;
+    try{return sparaKonto(await molnFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:k.rt}}),k).at;}
+    catch(e){if([400,401,403].includes(e.status))lsSet('moln',null);throw e;}
+  };
+  return navigator.locks?navigator.locks.request('moln',fornya):fornya();
+}
+const rest=async(p,o={})=>molnFetch('/rest/v1/'+p,{...o,token:await molnToken()});
+function avtryck(q){                     // samma uppgifter ger samma avtryck, oberoende av fältens ordning
+  const s=JSON.stringify(Object.keys(q).sort().map(k=>[k,q[k]]));let a=0xdeadbeef,b=0x41c6ce57;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);
+  return (4294967296*(2097151&b)+(a>>>0)).toString(36);
+}
+// bara tryck på Ta bort raderar i molnet; en sesh som bara saknas i telefonen hämtas tillbaka
+const molnRaderad=id=>lsSet('molnrad',[...new Set([...lsGet('molnrad',[]),id])]);
+const synk={kor:null,igen:false,timer:null,tid:null,fel:''};
+const synkText=()=>synk.kor?'Synkar …':synk.fel?synk.fel:synk.tid?'Synkad '+fmtHM(synk.tid):'Inte synkad än';
+const synkVisa=()=>document.querySelectorAll('.synktext').forEach(e=>{e.textContent=synkText();});
+function synkSnart(ms=1500){if(!konto())return;clearTimeout(synk.timer);synk.timer=setTimeout(synka,ms);}
+function synka(){
+  if(!konto())return Promise.resolve();
+  if(synk.kor){synk.igen=true;return synk.kor;}
+  synk.kor=synkaNu().then(()=>{synk.fel='';synk.tid=new Date();},e=>{synk.fel=!konto()?'Logga in igen':navigator.onLine===false||!e.status?'Väntar på nät':'Synken misslyckades';})
+    .then(()=>{synk.kor=null;synkVisa();if(synk.igen){synk.igen=false;synkSnart();}});
+  synkVisa();return synk.kor;
+}
+async function synkaNu(){
+  const uid=konto().uid, samma=()=>{const k=konto();if(!k||k.uid!==uid)throw new Error('kontot byttes');};
+  let bas=lsGet('molnbas',null);if(!bas||bas.uid!==uid)bas={uid,rader:{},antal:{}};
+  const fjarr=new Map();
+  for(let o=0;;o+=1000){const a=await rest(`seshar?select=id,synk,raderad&order=id&limit=1000&offset=${o}`);a.forEach(r=>fjarr.set(r.id,r));if(a.length<1000)break;}
+  const lokal=new Map((await surfTx('readonly',tx=>tx.objectStore('surfar').getAll())).map(q=>[String(q.id),q]));
+  const bort=new Set(lsGet('molnrad',[]).filter(id=>!lokal.has(id))), hamta=[], radera=[], upp=[];
+  fjarr.forEach((r,id)=>{
+    const q=lokal.get(id), b=bas.rader[id], ny=!b||b[1]!==r.synk, andrad=q&&(!b||b[0]!==avtryck(q));
+    if(bort.has(id)){if(!r.raderad)upp.push({id,data:null,raderad:true});}
+    else if(andrad)upp.push({id,data:q,raderad:false});       // ändrat här går före
+    else if(r.raderad){if(q)radera.push(id);}
+    else if(!q||ny)hamta.push(id);
+  });
+  lokal.forEach((q,id)=>{if(!fjarr.has(id))upp.push({id,data:q,raderad:false});});
+  let bytt=false;
+  // skriv bara om seshen är orörd sedan den lästes
+  const skriv=(id,fn)=>surfTx('readwrite',tx=>{const st=tx.objectStore('surfar'), rq=st.get(id);rq.onsuccess=()=>{const f=lokal.get(id), n=rq.result;
+    if(f?n&&avtryck(n)===avtryck(f):!n){fn(st,tx);bytt=true;}};},true);
+  for(let i=0;i<hamta.length;i+=20){
+    const a=await rest('seshar?select=id,data,synk&raderad=is.false&id=in.('+encodeURIComponent(hamta.slice(i,i+20).map(x=>'"'+x.replace(/["\\]/g,'\\$&')+'"').join(','))+')');
+    samma();
+    for(const {id,data:q,synk:s} of a){
+      if(!q||q.id!==id||!isFinite(q.t)||typeof q.spot!=='string'||!/^data:image\//.test(q.thumb||''))continue;
+      await skriv(id,st=>st.put(q));bas.rader[id]=[avtryck(q),s];
+    }
+    lsSet('molnbas',bas);
+  }
+  samma();
+  for(const id of radera){await skriv(id,(st,tx)=>{st.delete(id);tx.objectStore('bilder').delete(id);});delete bas.rader[id];}
+  for(let i=0;i<upp.length;i+=40){
+    const del=upp.slice(i,i+40);samma();
+    const sv=new Map((await rest('seshar?on_conflict=user_id,id&select=id,synk',{method:'POST',body:del,prefer:'resolution=merge-duplicates,return=representation'})).map(r=>[r.id,r.synk]));
+    del.forEach(r=>{if(r.raderad)delete bas.rader[r.id];else bas.rader[r.id]=[avtryck(r.data),sv.get(r.id)];});
+    lsSet('molnbas',bas);
+  }
+  lsSet('molnrad',lsGet('molnrad',[]).filter(id=>!bort.has(id)&&!lokal.has(id)));
+  // antal seshar per år till topplistan
+  const nu=new Map(Object.keys(bas.antal).map(y=>[y,0]));
+  groupSeshar(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll())).forEach(g=>{const y=seshDag(g,g[0]).slice(0,4);if(+y>=TOPPSTART)nu.set(y,(nu.get(y)||0)+1);});
+  const skicka=[...nu].filter(([y,n])=>bas.antal[y]!==n).map(([y,n])=>({ar:+y,antal:n}));
+  if(skicka.length){samma();await rest('arsantal?on_conflict=user_id,ar',{method:'POST',body:skicka,prefer:'resolution=merge-duplicates,return=minimal'});skicka.forEach(r=>{bas.antal[r.ar]=r.antal;});}
+  lsSet('molnbas',bas);
+  const ov=$('surfov');if(bytt&&ov&&!ov.classList.contains('sel')){const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;}
+}
+function synkRad(){                      // raden överst i Mina seshar
+  const k=konto(), d=mk('div','synk'), kn=(t,fn)=>{const b=mk('button','val',t);b.type='button';b.addEventListener('click',fn);d.append(b);};
+  d.append(mk('span',k?'synktext':'',k?synkText():'Sparas bara i den här telefonen'));
+  if(k)kn('Topplista',openTopp);
+  kn(k?(k.namn||'Konto'):'Logga in',openKonto);
+  return d;
+}
+function ruta(namn,titel){               // helsida i samma stil som statistiken
+  $('statov')?.remove();
+  const ov=mk('div'), box=mk('div','in'), hd=mk('div','hd'), x=mk('button','x','\u2715'), kropp=mk('div');
+  ov.id='statov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',namn);
+  x.type='button';x.setAttribute('aria-label','Stäng');x.addEventListener('click',()=>ov.remove());
+  hd.append(mk('h2','',titel||namn),x);box.append(hd,kropp);ov.append(box);document.body.append(ov);
+  const esc=e=>{if(!ov.isConnected)document.removeEventListener('keydown',esc);else if(e.key==='Escape')ov.remove();};
+  document.addEventListener('keydown',esc);
+  return [ov,kropp];
+}
+function openKonto(){
+  const [ov,kr]=ruta('Konto');
+  // ett fält och en knapp i taget; gor ger text om något är fel
+  const steg=(text,falt,knapp,gor,extra=[])=>{
+    const f=mk('form','konto'), i=mk('input'), b=mk('button','on',knapp), fel=mk('div','kfel');
+    Object.assign(i,falt);i.setAttribute('aria-label',falt.etikett);fel.setAttribute('role','alert');b.type='submit';f.append(mk('p','',text),i,b,fel);
+    extra.forEach(([t,fn])=>{const e=mk('button','',t);e.type='button';e.addEventListener('click',()=>fn(fel));f.append(e);});
+    f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;fel.textContent='';
+      try{fel.textContent=await gor(i.value.trim())||'';}catch(err){fel.textContent=err.status?'Något gick fel. Försök igen om en stund.':'Ingen kontakt. Kontrollera nätet.';}
+      b.disabled=false;});
+    kr.replaceChildren(f);if(!falt.value)i.focus();
+  };
+  const epost=()=>steg('Logga in, så sparas dina seshar också i molnet och följer med till en ny telefon. De stora bilderna stannar i telefonen. Bara inbjudna adresser.',
+    {type:'email',autocomplete:'email',required:true,placeholder:'mejladress',etikett:'Mejladress'},'Skicka kod',async v=>{
+      v=v.toLowerCase();
+      try{await molnFetch('/auth/v1/otp',{method:'POST',body:{email:v,create_user:true}});}
+      catch(e){
+        if(e.status===429)return 'För många försök. Vänta en stund och försök igen.';
+        if(/database error|inte inbjuden/i.test(e.message)||e.code==='signup_disabled'||e.code==='otp_disabled')return 'Adressen är inte inbjuden.';
+        throw e;
+      }
+      kod(v);
+    });
+  const kod=v=>steg('Skriv koden som skickades till '+v+'. Titta i skräpposten om den dröjer.',
+    {type:'text',inputMode:'numeric',autocomplete:'one-time-code',maxLength:10,required:true,placeholder:'kod',etikett:'Kod'},'Logga in',async c=>{
+      let j;
+      try{j=await molnFetch('/auth/v1/verify',{method:'POST',body:{type:'email',email:v,token:c.replace(/\D/g,'')}});}
+      catch(e){if(e.status===429)return 'För många försök. Vänta en stund.';if(e.status>=400&&e.status<500)return 'Koden är fel eller för gammal.';throw e;}
+      const bas=lsGet('molnbas',null);
+      if(bas&&bas.uid!==j.user.id&&(await surfTx('readonly',tx=>tx.objectStore('surfar').count()))&&!confirm('Seshar i telefonen hör till ett annat konto. Ska de läggas in i det här kontot också?')){epost();return;}
+      if(bas&&bas.uid!==j.user.id)lsSet('molnrad',null);
+      const k=sparaKonto(j,{epost:v});
+      const p=await rest('profiler?select=namn&id=eq.'+k.uid);
+      if(!p.length){lsSet('moln',null);return 'Adressen är inte inbjuden.';}
+      lsSet('moln',{...konto(),namn:p[0].namn});
+      synkSnart(0);uppdatera();if(p[0].namn)inne();else namn();
+    },[['Annan adress',epost]]);
+  const namn=()=>steg('Välj ett användarnamn. Andra inloggade ser namnet och hur många seshar du har per år från '+TOPPSTART+', inget annat.',
+    {type:'text',autocomplete:'nickname',minLength:2,maxLength:20,required:true,placeholder:'användarnamn',etikett:'Användarnamn',value:konto()?.namn||''},'Spara',async v=>{
+      if(v.length<2)return 'Minst två tecken.';
+      try{await rest('profiler?id=eq.'+konto().uid,{method:'PATCH',body:{namn:v},prefer:'return=minimal'});}
+      catch(e){if(e.status===409)return 'Namnet är upptaget.';throw e;}
+      lsSet('moln',{...konto(),namn:v});uppdatera();inne();
+    });
+  const inne=()=>{
+    const k=konto(), d=mk('div','konto'), kn=(t,cls,fn)=>{const b=mk('button',cls,t);b.type='button';b.addEventListener('click',fn);d.append(b);};
+    if(!k){epost();return;}
+    d.append(mk('p','',(k.namn||'Inget namn valt')+' · '+k.epost),mk('p','synktext',synkText()));
+    kn('Synka nu','on',synka);kn('Topplista','',openTopp);kn('Byt användarnamn','',namn);
+    kn('Logga ut','',async()=>{
+      if(!confirm('Logga ut? Seshar i telefonen ligger kvar, men synkas inte.'))return;
+      const t=await molnToken().catch(()=>null);lsSet('moln',null);synk.tid=null;synk.fel='';
+      if(t)molnFetch('/auth/v1/logout?scope=local',{method:'POST',token:t}).catch(()=>{});
+      uppdatera();ov.remove();
+    });
+    kr.replaceChildren(d);
+  };
+  const uppdatera=()=>document.querySelector('#surfov .synk')?.replaceWith(synkRad());
+  const k=konto();if(!k)epost();else if(k.namn)inne();else namn();
+}
+async function openTopp(){
+  const [ov,kr]=ruta('Topplista'), nu=new Date().getFullYear();let ar=Math.max(nu,TOPPSTART);
+  kr.append(mk('div','mening','Hämtar …'));
+  let folk,antal;
+  try{await synka();[folk,antal]=await Promise.all([rest('profiler?select=id,namn&namn=not.is.null'),rest('arsantal?select=user_id,ar,antal')]);}
+  catch(e){kr.replaceChildren(mk('div','mening',konto()?'Topplistan gick inte att hämta. Försök igen om en stund.':'Logga in igen för att se topplistan.'));return;}
+  const jag=konto()?.uid;
+  const rita=()=>{
+    kr.replaceChildren();
+    if(nu>TOPPSTART){const v=mk('div','val');for(let y=nu;y>=TOPPSTART;y--){const b=mk('button',y===ar?'on':'',String(y));b.type='button';b.setAttribute('aria-pressed',y===ar);b.addEventListener('click',()=>{ar=y;rita();});v.append(b);}kr.append(v);}
+    kr.append(mk('h3','','Flest seshar '+ar));
+    if(nu<TOPPSTART)kr.append(mk('div','mening','Tävlingen startar 1 januari '+TOPPSTART+'.'));
+    const rader=folk.map(p=>({...p,n:antal.find(a=>a.user_id===p.id&&a.ar===ar)?.antal||0})).sort((a,b)=>b.n-a.n||a.namn.localeCompare(b.namn,'sv')), mest=Math.max(1,...rader.map(r=>r.n));
+    rader.forEach(r=>{
+      const d=mk('div','stapel'), p=mk('p'), s=mk('div','spar'), i=mk('i'), plats=1+rader.filter(q=>q.n>r.n).length;
+      i.style.cssText=`width:${r.n/mest*100}%;background:${r.id===jag?'#FFCB2E':'#FF5FA2'}`;s.append(i);
+      p.append(mk('b','',(r.n?plats+'. ':'')+r.namn+(r.id===jag?' (du)':'')),mk('span','',r.n+(r.n===1?' sesh':' seshar')));d.append(p,s);kr.append(d);
+    });
+  };
+  rita();
+}
+addEventListener('online',()=>synkSnart(500));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)synkSnart(500);});
+synkSnart(3000);
 /* ---------- Statistik: seshar, surfdagar och andel av de surfbara dagarna ---------- */
 const SURFBAR=3;                          // ljusgrönt eller bättre räknas som surfbar dag
 const STAT={ar:null,spot:'',vy:'tabell'}; // ar '' = alla år
@@ -2342,12 +2547,18 @@ function openStat(list){
 let fotoTill=null;                        // sparad bild som väntar på ett foto ur filväljaren
 async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir = 1 framåt, -1 bakåt
   let rec=null;
-  try{rec=await surfTx('readonly',tx=>tx.objectStore('bilder').get(q.id));}catch(e){}
+  let liten=false;
+  try{
+    rec=await surfTx('readonly',tx=>tx.objectStore('bilder').get(q.id));
+    if(!rec&&isDummy(q)){try{await document.fonts.ready;}catch(e){}   // från molnet: affischen ritas igen
+      rec={img:await new Promise(ok=>renderPhoto(poster({name:q.spot,lat:q.lat,lon:q.lon}),{name:q.spot},surfT(q),sparadCond(q)).toBlob(ok,'image/jpeg',.85))};}
+    else if(!rec&&q.thumb){rec={img:await (await fetch(q.thumb)).blob()};liten=true;}
+  }catch(e){}
   if(!rec||($('shareov')&&!old)){if(!rec)alert('Bilden gick inte att läsa.');return false;}
   if(old&&!old.isConnected)return false;          // stängd under tiden
   const blob=new Blob([rec.img],{type:'image/jpeg'}), url=URL.createObjectURL(blob), d=surfT(q);
   const ov=mk('div'), im=mk('img'), btns=mk('div','btns');ov.id='shareov';
-  im.src=url;im.alt=q.spot+' '+surfDay(q);
+  im.src=url;im.alt=q.spot+' '+surfDay(q);if(liten)im.style.width='100%';
   const kill=()=>{ov.remove();URL.revokeObjectURL(url);};
   const btn=(cls,text,fn)=>{const b=mk('button',cls,text);b.type='button';b.addEventListener('click',fn);btns.append(b);};
   btn('share','Dela',async()=>{
@@ -2361,6 +2572,7 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
     if(!confirm('Ta bort den här bilden ur Mina seshar?'))return;
     try{await surfTx('readwrite',tx=>{tx.objectStore('surfar').delete(q.id);tx.objectStore('bilder').delete(q.id);});}
     catch(e){alert('Bilden gick inte att ta bort.');return;}
+    molnRaderad(q.id);
     kill();openSurfs();
   });
   btn('close','Stäng',kill);
@@ -2410,12 +2622,12 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
   const pad=ratePad(note,q,spara);
   note.addEventListener('change',spara);
   ov.className='foto';
-  ov.append(im,mk('div','hint',`${surfDay(q)} ${d.getFullYear()} · ${q.spot}${n>=0&&flat.length>1?` · ${n+1} av ${flat.length}`:''}`),note,pad,fler,btns);
+  ov.append(im,mk('div','hint',`${surfDay(q)} ${d.getFullYear()} · ${q.spot}${n>=0&&flat.length>1?` · ${n+1} av ${flat.length}`:''}${liten?' · liten bild, den stora finns i telefonen där den lades in':''}`),note,pad,fler,btns);
   if(old){im.style.setProperty('--fran',dir*80+'px');im.classList.add('in');old.replaceWith(ov);}
   else document.body.appendChild(ov);
   return true;
 }
-$('surfbtn').addEventListener('click',openSurfs);
+$('surfbtn').addEventListener('click',()=>{openSurfs();synkSnart(300);});
 
 $('photoin').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0], q=fotoTill;e.target.value='';fotoTill=null;
