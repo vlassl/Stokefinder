@@ -10,6 +10,13 @@ Det som är planerat men inte byggt i The Endless Stokefinder. Det som byggs str
 
 - **Säkerhetskopia av listan** (2026-12-27): fotona ligger bara i telefonens webbläsare och försvinner om webbplatsdata rensas. Öppen fråga: behövs export och import, eller räcker det att fotona också ligger i kamerarullen?
 
+## Garmin
+
+- **Surfpass från Garminklocka** (Victor 2026-12-28): koppla klockans pass till rätt sesh efter tiden (samma fyratimmarsregel som bilderna) och visa antal vågor, längsta våg, toppfart, tid i vattnet och paddlad sträcka, även i statistiken per månad, år och spot. Pass utan sesh ska kunna läggas till som nya med plats från klockans GPS.
+  - Förslag: börja med originalfilen (.fit) som exporteras från connect.garmin.com och öppnas i appen; allt stannar i telefonen. Saknas vågorna i filen räknas de ur GPS-farten.
+  - Senare: Garmins personliga nyckel (oktober 2026, bara det egna kontot, hämtning på begäran, https://developer.garmin.com/gc-developer-program/overview). Oklart om den går att anropa direkt från en webbsida. Nyckel och GPS-spår får aldrig ligga i det här publika repot.
+  - Öppna frågor: ett riktigt surfpass som originalfil att titta i, och vilken surfapp som används på klockan.
+
 ## Att prova på iPhone
 
 - **Statistik** (2026-12-28): att tabellen och grafen får plats och att de surfbara dagarna hämtas på mobilnätet.
