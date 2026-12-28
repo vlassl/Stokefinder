@@ -451,7 +451,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.02</div>
+      <div class="ver">v1.03</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2318,7 +2318,7 @@ function openStat(list){
         }
       }
     }
-    box.append(mk('p','fot',betyg?'Betyget väger ihop punch (40 %), glas (30 %) och åklängd (30 %) per sesh. Saknas ett av dem delar de andra på vikten. Snittet räknas över de seshar som har betyg.':'Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Bara spots du surfade på räknas, och bara de månader du var där; har du varit på flera räknas dagen om minst en av dem var surfbar. Året är summan av månaderna. Fäller du ut en månad ser du varje spot och hela kusten för sig. Betyg är snittet av det sammanvägda betyget för punch, glas och åklängd. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
+    box.append(mk('p','fot',betyg?'Betyg = punch 40 %, glas 30 %, åklängd 30 %. Saknas något räknas resten.':'Surfbar = minst ljusgrönt i dagsljus, på spots och månader du surfat. Andel = surfbara dagar du surfade. Betyg = snitt av punch, glas och åklängd.'));
     ov.replaceChildren(box);ov.scrollTop=y;
   };
   async function visa(){
