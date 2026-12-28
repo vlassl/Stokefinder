@@ -180,7 +180,7 @@ button:focus-visible{outline:2.5px solid #FFCB2E;outline-offset:2px}
 .info summary:hover{background:#000}
 .info summary:focus-visible{outline:2.5px solid #FFCB2E;outline-offset:2px}
 .info[open] summary{background:#000}
-.infobody{margin-top:8px;font-size:10px;color:#2B1A10;line-height:1.6}
+.infobody{margin-top:12px;padding:12px 14px;border-radius:12px;background:#F5EFE6;font-size:11px;color:#2B1A10;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .infobody b{color:#1B1512}
 
 /* ================= North of the Wall edition (tryck på solen) ================= */
@@ -215,6 +215,9 @@ html.nw .info summary{background:#0B2545;color:#E8F2FC}
 .tools button svg{width:16px;height:16px;display:block}
 .tools button.on{background:#FFCB2E;color:#1B1512;box-shadow:0 0 0 2px #1B1512}
 html.nw .tools button{background:#0B2545;color:#E8F2FC}
+/* öppen info lyser som historikknappen */
+.info[open] summary{background:#FFCB2E;color:#1B1512;box-shadow:0 0 0 2px #1B1512}
+html.nw .info[open] summary{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #0B2545}
 html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #0B2545}
 /* mina seshar: sparade foton, senaste överst */
 #surfov{position:fixed;inset:0;z-index:90;background:#1B1512;color:#F5EFE6;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:'IBM Plex Mono',monospace}
@@ -364,7 +367,7 @@ html.nw .days .day.hsel{box-shadow:0 0 0 3px #0B2545,0 6px 18px rgba(11,37,69,.3
 #shareov .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px}
 #shareov .chips button{padding:6px 10px;font-size:11px;background:rgba(245,239,230,.16);color:#F5EFE6}
 #shareov .chips button.on{background:#FFCB2E;color:#1B1512}
-html.nw .infobody{color:#0B2545}
+html.nw .infobody{background:#F4FAFF;color:#0B2545}
 .sun{cursor:pointer;transition:background .3s ease,box-shadow .3s ease}
 
 
@@ -448,7 +451,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.00</div>
+      <div class="ver">v1.01</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
