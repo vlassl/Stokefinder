@@ -447,7 +447,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.97</div>
+      <div class="ver">v0.98</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2230,8 +2230,8 @@ function openStat(list){
   const oppna=new Set();                  // utfällda månader och år
   const fall=(tb,tr,pre)=>{               // tryck på raden: vilka spots och hur många gånger
     const c=tr.firstChild, k=mk('button','fall',c.textContent), ut=mk('tr','ut'), td=mk('td');
-    spotar.filter(n=>!STAT.spot||n===STAT.spot).map(n=>[n,samlaStat(list,n).sesh.filter(x=>x.d.startsWith(pre)).length]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1])
-      .forEach(([n,g])=>{const d=mk('div');d.append(mk('b','',n),mk('span','',g+(g===1?' gång':' gånger')));td.append(d);});
+    spotar.filter(n=>!STAT.spot||n===STAT.spot).map(n=>[n,raknaStat(samlaStat(list,n),pre)]).filter(r=>r[1].sesh).sort((a,b)=>b[1].sesh-a[1].sesh)
+      .forEach(([n,{sesh:g,bara}])=>{const d=mk('div');d.append(mk('b','',n),mk('span','',g+(g===1?' gång':' gånger')+(bara==null?'':' / '+bara+(bara===1?' möjlig':' möjliga'))));td.append(d);});
     td.colSpan=tr.children.length;ut.append(td);k.type='button';c.replaceChildren(k);tr.classList.add('kan');
     const lage=()=>{ut.hidden=!oppna.has(pre);k.setAttribute('aria-expanded',!ut.hidden);};
     tr.addEventListener('click',()=>{if(!oppna.delete(pre))oppna.add(pre);lage();});
@@ -2303,7 +2303,7 @@ function openStat(list){
         }
       }
     }
-    box.append(mk('p','fot',betyg?'Betyget väger ihop punch (40 %), glas (30 %) och åklängd (30 %) per sesh. Saknas ett av dem delar de andra på vikten. Snittet räknas över de seshar som har betyg.':'Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Bara månader du surfade räknas: för alla spots de dagar då området du var i hade minst en surfbar plats (Torö, GBG, Skåne eller North of the Wall), för en enskild spot dagarna just där. Året är summan av månaderna. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
+    box.append(mk('p','fot',betyg?'Betyget väger ihop punch (40 %), glas (30 %) och åklängd (30 %) per sesh. Saknas ett av dem delar de andra på vikten. Snittet räknas över de seshar som har betyg.':'Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Bara månader du surfade räknas: för alla spots de dagar då området du var i hade minst en surfbar plats (Torö, GBG, Skåne eller North of the Wall), för en enskild spot dagarna just där. Året är summan av månaderna. Möjliga är de surfbara dagarna på just den spotten. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
     ov.replaceChildren(box);ov.scrollTop=y;
   };
   async function visa(){
