@@ -436,7 +436,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.95</div>
+      <div class="ver">v0.96</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2146,31 +2146,39 @@ async function hamtaNivaer(k,y){
   return ny;
 }
 const nivaFor=(k,dag)=>{const c=nivaer.get(k+dag.slice(0,4)), n=c&&c.s?dagNr(c.a,dag):-1;return c&&n>=0&&n<c.s.length?c.s[n]:'-';};
-function samlaStat(list,spot){            // seshar och surfdagar, för en spot eller alla
-  const sesh=[], dagar=new Map(), punkter=new Set();
+const OMRADEN=[['syd'],['norr'],['roro','asa'],['kulla','kase','vik']];   // Torö, North of the Wall, GBG, Skåne
+// seshar och surfdagar, för en spot eller alla. man = månad -> punkterna som räknas då: spotens egen, eller hela området man surfade i
+function samlaStat(list,spot){
+  const sesh=[], dagar=new Map(), man=new Map();
   list.forEach(g=>{
     const ps=g.filter(q=>!spot||q.spot===spot);if(!ps.length)return;
     const bt=Object.fromEntries(Object.keys(BETYG).map(k=>[k,seshBetyg(ps,k)]));bt.tot=samlatBetyg(bt);
     sesh.push({d:seshDag(g,ps[0]),bt,q:mainPic(ps)});
-    ps.forEach(q=>{const d=seshDag(g,q),p=punktFor(q);if(!dagar.has(d))dagar.set(d,new Set());if(p){dagar.get(d).add(p);punkter.add(p);}});
+    ps.forEach(q=>{const d=seshDag(g,q),p=punktFor(q);if(!dagar.has(d))dagar.set(d,new Set());if(p){
+      const n=d.slice(0,7);dagar.get(d).add(p);if(!man.has(n))man.set(n,new Set());
+      (spot?[p]:OMRADEN.find(o=>o.includes(p))).forEach(k=>man.get(n).add(k));
+    }});
   });
-  return {sesh,dagar,punkter:[...punkter]};
+  return {sesh,dagar,man};
 }
-function raknaStat(m,pre,ar){             // pre = '2026-03' eller '2026', '' = alla år i listan
+const behov=(m,pre)=>[...new Set([...m.man].filter(([n])=>n.startsWith(pre)).flatMap(([n,ps])=>[...ps].map(k=>k+n.slice(0,4))))];   // punkt+år som måste hämtas
+function raknaStat(m,pre){                // pre = '2026-03' eller '2026', '' = alla år
   const med=k=>k.startsWith(pre), ss=m.sesh.filter(x=>med(x.d)), r={sesh:ss.length,bt:{},bast:null,dagar:[...m.dagar.keys()].filter(med).length,bara:null,tagna:0,andel:null};
   [...Object.keys(BETYG),'tot'].forEach(k=>{const a=ss.map(x=>x.bt[k]).filter(v=>v!=null);r.bt[k]=a.length?a.reduce((x,y)=>x+y,0)/a.length:null;});
   r.bast=ss.filter(x=>x.bt.tot!=null).sort((a,b)=>b.bt.tot-a.bt.tot||b.q.t-a.q.t)[0]||null;
-  const y=pre?[+pre.slice(0,4)]:ar;
-  if(!m.punkter.length||!y.every(q=>m.punkter.every(k=>nivaer.get(k+q))))return r;
-  const bra=new Set();let data=false;
-  y.forEach(q=>m.punkter.forEach(k=>{const c=nivaer.get(k+q);[...c.s].forEach((v,i)=>{
-    if(v==='-')return;
-    const d=v>=SURFBAR||!data?dagPlus(c.a,i):'';
-    if(!data&&med(d))data=true;
-    if(v>=SURFBAR&&med(d))bra.add(d);
-  });}));
+  const bh=behov(m,pre);
+  if(!bh.length||!bh.every(k=>nivaer.get(k)))return r;
+  let bra=0, data=false;
+  m.man.forEach((ps,n)=>{                 // varje månad för sig, så att året blir summan av månaderna man surfade
+    if(!n.startsWith(pre))return;
+    for(let i=1;i<=31;i++){
+      const v=[...ps].map(k=>nivaFor(k,n+'-'+String(i).padStart(2,'0'))).filter(x=>x!=='-');
+      if(v.length)data=true;
+      if(v.some(x=>x>=SURFBAR))bra++;
+    }
+  });
   if(!data)return r;                      // före juli 2022 finns inga vågdata
-  r.bara=bra.size;
+  r.bara=bra;
   m.dagar.forEach((p,d)=>{if(med(d)&&[...p].some(k=>nivaFor(k,d)>=SURFBAR))r.tagna++;});
   if(r.bara)r.andel=r.tagna/r.bara;
   return r;
@@ -2228,7 +2236,7 @@ function openStat(list){
   };
   const forklaring=()=>{const d=mk('div','forkl');[['#14724F','surfbara dagar'],['#FFCB2E','surfdagar'],['#FF5FA2','seshar']].forEach(([f,t])=>{const s=mk('span'),i=mk('i');i.style.background=f;s.append(i,t);d.append(s);});return d;};
   const rita=()=>{
-    const m=samlaStat(list,STAT.spot), ar=allaAr, pre=STAT.ar?String(STAT.ar):'', tot=raknaStat(m,pre,ar), idag=dayKey(new Date()), kort=STAT.vy!=='tabell';
+    const m=samlaStat(list,STAT.spot), ar=allaAr, pre=STAT.ar?String(STAT.ar):'', tot=raknaStat(m,pre), idag=dayKey(new Date()), kort=STAT.vy!=='tabell';
     const box=mk('div','in'), hd=mk('div','hd'), x=mk('button','x','\u2715'), y=ov.scrollTop;
     x.type='button';x.setAttribute('aria-label','Stäng statistiken');x.addEventListener('click',()=>ov.remove());
     hd.append(mk('h2','','Statistik'),x);
@@ -2237,14 +2245,15 @@ function openStat(list){
     const st=mk('div','stor');
     [[tot.sesh,tot.sesh===1?'sesh':'seshar'],[tot.dagar,tot.dagar===1?'surfdag':'surfdagar'],[pct(tot.andel),'av surfbara dagar'],[n1(tot.bt.tot),'i betyg']].forEach(([v,t])=>{const d=mk('div');d.append(mk('b','',String(v)),t);st.append(d);});
     box.append(st);
-    const vantar=m.punkter.length&&(STAT.ar?[STAT.ar]:ar).some(q=>m.punkter.some(k=>!nivaer.get(k+q)));
-    box.append(mk('div','mening',!m.punkter.length?'Egna platser har ingen gräns för vad som är surfbart, så andelen går inte att räkna.'
+    const bh=behov(m,pre), vantar=bh.some(k=>!nivaer.get(k));
+    box.append(mk('div','mening',!tot.sesh?'Inga seshar den här perioden.'
+      :!bh.length?'Egna platser har ingen gräns för vad som är surfbart, så andelen går inte att räkna.'
       :vantar?(fel?'De surfbara dagarna gick inte att hämta. Stäng och öppna statistiken igen om en stund.':'Räknar surfbara dagar …')
       :tot.bara==null?'Vågdata finns först från 29 juli 2022.'
-      :`Du surfade ${tot.tagna} av ${tot.bara} surfbara dagar${STAT.spot?'':m.punkter.length>1?' på dina spots':''}.`));
+      :`Du surfade ${tot.tagna} av ${tot.bara} surfbara dagar de månader du var ute.`));
     box.append(val('vy',[['tabell','Tabell'],['antal','Graf'],['procent','Procent'],['betyg','Betyg']],'vy'));
-    const rader=STAT.ar?MONTHS.map((n,i)=>[n,pre+'-'+String(i+1).padStart(2,'0')]).filter(r=>r[1]<=idag.slice(0,7)||kort).map(([n,p])=>[kort?n[0].toUpperCase():n,raknaStat(m,p,ar)])
-      :[...ar].sort((a,b)=>kort?a-b:b-a).map(q=>[String(q),raknaStat(m,String(q),ar)]);
+    const rader=STAT.ar?MONTHS.map((n,i)=>[n,pre+'-'+String(i+1).padStart(2,'0')]).filter(r=>r[1]<=idag.slice(0,7)||kort).map(([n,p])=>[kort?n[0].toUpperCase():n,raknaStat(m,p)])
+      :[...ar].sort((a,b)=>kort?a-b:b-a).map(q=>[String(q),raknaStat(m,String(q))]);
     const betyg=STAT.vy==='betyg', satta=r=>r[1].bt.tot!=null;
     if(betyg&&tot.bt.tot==null)box.append(mk('div','mening','Inga betyg här än. Öppna en sesh i listan och tryck i kommentarsrutan, så kommer siffrorna för punch, glas och åklängd fram.'));
     else if(betyg){
@@ -2255,7 +2264,7 @@ function openStat(list){
     else if(kort){const d=mk('div');d.innerHTML=statGraf(rader,STAT.vy);box.append(d);if(STAT.vy==='antal')box.append(forklaring());}
     else box.append(tabell(STAT.ar?'Månad':'År',rader,tot));
     if(!STAT.spot&&spotar.length>1){
-      const per=spotar.map(n=>[n,raknaStat(samlaStat(list,n),pre,ar)]).filter(r=>r[1].sesh&&(!betyg||satta(r)));
+      const per=spotar.map(n=>[n,raknaStat(samlaStat(list,n),pre)]).filter(r=>r[1].sesh&&(!betyg||satta(r)));
       if(betyg)per.sort((a,b)=>b[1].bt.tot-a[1].bt.tot);
       if(per.length){
         box.append(mk('h3','','Per spot'));
@@ -2273,15 +2282,15 @@ function openStat(list){
         }
       }
     }
-    box.append(mk('p','fot',betyg?'Betyget väger ihop punch (40 %), glas (30 %) och åklängd (30 %) per sesh. Saknas ett av dem delar de andra på vikten. Snittet räknas över de seshar som har betyg.':'Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Alla spots räknar dagar då minst en av dina platser var surfbar. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
+    box.append(mk('p','fot',betyg?'Betyget väger ihop punch (40 %), glas (30 %) och åklängd (30 %) per sesh. Saknas ett av dem delar de andra på vikten. Snittet räknas över de seshar som har betyg.':'Surfbar dag: minst ljusgrönt någon gång i dagsljus, enligt vågmodellerna och platsens egen sektor och gräns. Bara månader du surfade räknas: för alla spots de dagar då området du var i hade minst en surfbar plats (Torö, GBG, Skåne eller North of the Wall), för en enskild spot dagarna just där. Året är summan av månaderna. Andelen är de surfbara dagar du surfade; en surfdag som modellen inte räknar som surfbar syns bland surfdagarna men inte i andelen.'));
     ov.replaceChildren(box);ov.scrollTop=y;
   };
   async function visa(){
     const jag=++kor;fel=false;rita();
-    const p=samlaStat(list,STAT.spot).punkter;
-    for(const y of STAT.ar?[STAT.ar]:allaAr)for(const k of p){   // ett år i taget, så att tjänsten inte överbelastas
-      if(nivaer.has(k+y))continue;
-      try{nivaer.set(k+y,await hamtaNivaer(k,y));}catch(e){fel=true;}
+    for(const n of behov(samlaStat(list,STAT.spot),STAT.ar?String(STAT.ar):'')){   // en i taget, så att tjänsten inte överbelastas
+      if(nivaer.has(n))continue;
+      const k=n.slice(0,-4), y=+n.slice(-4);
+      try{nivaer.set(n,await hamtaNivaer(k,y));}catch(e){fel=true;}
       if(jag!==kor||!ov.isConnected)return;
       if(fel){rita();return;}
     }
