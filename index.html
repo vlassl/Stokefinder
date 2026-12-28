@@ -400,7 +400,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.92</div>
+      <div class="ver">v0.93</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -449,7 +449,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen i Mina seshar lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar och betyg 1–10 för punch och glas. Mölle och Skäret använder Kullabergs punkt för vågor och vind. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Öppna en bild och svep åt sidan för att bläddra, eller tryck Ändra för att rätta tid, plats och namn. En sesh utan foto får en bild med platsens motiv, som du kan byta mot ett foto när som helst. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen i Mina seshar lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar och betyg 1–10 för punch och glas. Mölle och Skäret delar punkt för vågor och vind. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Öppna en bild och svep åt sidan för att bläddra, eller tryck Ändra för att rätta tid, plats och namn. En sesh utan foto får en bild med platsens motiv, som du kan byta mot ett foto när som helst. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -459,7 +459,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
 
 <script>
 'use strict';
-const DORNE_TXT='Kullaberg 270°–360° (V–N), Kåseberga 112,5°–270° (OSO–V), Vik 22,5°–112,5° (NNO–OSO)';
+const DORNE_TXT='Mölle och Skäret 270°–360° (V–N), Kåseberga 112,5°–270° (OSO–V), Vik 22,5°–112,5° (NNO–OSO)';
 const SPOTS={
   syd: {lat:58.387,     lon:17.858,     wt:2507,  name:'Torö', // Landsort Norra
         inSector:d=>d>=90&&d<=270, th:[1.0,1.3,1.5,1.8,2.5],
@@ -474,7 +474,7 @@ const SPOTS={
         inSector:d=>d>=202.5&&d<=247.5, th:[1.5,1.8,2.0,2.4,2.9],
         txt:'Rörö 270°–337,5° (V–NNV), Åsa 202,5°–247,5° (SSV–VSV)'},
   // Skåne. Vattentemperatur från SMHI Ystad 2, inget vattenstånd.
-  kulla:{lat:56.3926432, lon:12.1498865, wt:35159, tag:'M', name:'Kullaberg',
+  kulla:{lat:56.3926432, lon:12.1498865, wt:35159, tag:'M', name:'Mölle', at:{lat:56.2833,lon:12.5},   // punkten till havs delas med Skäret
         inSector:d=>d>=270||d<=0, th:[1.0,1.3,1.5,1.8,2.5], txt:DORNE_TXT},
   kase: {lat:55.3479941, lon:14.0486766, wt:35159, tag:'K', name:'Kåseberga',
         inSector:d=>d>=112.5&&d<=270, th:[1.0,1.3,1.5,1.8,2.5], txt:DORNE_TXT},
@@ -483,7 +483,6 @@ const SPOTS={
 };
 // orter att välja för foton och seshar som delar vågor och vind med en punkt ovan; at = ortens eget läge, för närmast-valet
 const ORTER=[
-  {lat:SPOTS.kulla.lat, lon:SPOTS.kulla.lon, name:'Mölle',  at:{lat:56.2833,lon:12.5}},
   {lat:SPOTS.kulla.lat, lon:SPOTS.kulla.lon, name:'Skäret', at:{lat:56.2667,lon:12.6}}
 ];
 let WEST=/[?&#]west\b/i.test(location.search+location.hash);
