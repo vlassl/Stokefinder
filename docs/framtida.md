@@ -12,6 +12,7 @@ Det som är planerat men inte byggt i The Endless Stokefinder. Det som byggs str
 
 ## Att prova på iPhone
 
+- **Statistik** (2026-12-28): att tabellen och grafen får plats och att de surfbara dagarna hämtas på mobilnätet.
 - **Ändra och Lägg till foto** (2026-12-28): att filväljaren öppnas från en sparad sesh och att fotot ersätter motivbilden.
 - **Svep mellan bilder** (2026-12-28): att svepet på bilden känns rätt och inte krockar med Safaris svep från skärmkanten.
 - **Betyg punch och glas** (2026-12-28): att sifferknapparna lägger sig precis ovanför tangentbordet, inte täcker kommentaren och att tangentbordet ligger kvar när man trycker på dem.
