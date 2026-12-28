@@ -208,7 +208,7 @@ html.nw .nwsub{display:block}
 html.nw .nextup,html.nw .scale,html.nw .scale .s,html.nw #suninfo,html.nw .wt{color:#0B2545}
 html.nw .wt svg path{fill:#0B2545}
 html.nw .info summary{background:#0B2545;color:#E8F2FC}
-/* historik- och fotoknapp bredvid ⓘ */
+/* historik- och seshknapp bredvid ⓘ */
 .toolrow{position:relative}
 .tools{position:absolute;left:38px;top:0;display:flex;gap:10px}
 .tools button{width:28px;height:28px;border-radius:50%;border:none;padding:0;display:flex;align-items:center;justify-content:center;background:#1B1512;color:#FFCB2E;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -222,11 +222,13 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #surfov h2{font:700 24px Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;color:#FFCB2E}
 #surfov .sum{font-size:11px;opacity:.75;margin-top:2px}
-#surfov .kn{display:flex;gap:10px;flex:none}
+#surfov .kn{display:flex;align-items:center;gap:10px;flex:none}
 #surfov .x,#surfov .plus{width:36px;height:36px;flex:none;border:none;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(245,239,230,.16);color:#F5EFE6;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#surfov .plus{background:#FFCB2E;color:#1B1512}
+#surfov .plus{width:46px;height:46px;background:#FFCB2E;color:#1B1512}
 #surfov .plus:active,#surfov .x:active{opacity:.6}
-#surfov .plus svg{width:18px;height:18px;display:block}
+#surfov .plus svg{width:22px;height:22px;display:block}
+#surfov .plus.cam svg{width:26px;height:26px}
+#surfov .sub{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 #surfov .row .note{font-style:italic;font-size:12px;overflow-wrap:anywhere}
 #surfov h3{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#FFCB2E;margin:20px 0 6px}
 #surfov .row{display:flex;align-items:center;gap:12px;width:100%;padding:7px 0;border:none;border-top:1px solid rgba(245,239,230,.16);background:none;color:inherit;text-align:left;cursor:pointer;font:500 12px/1.5 'IBM Plex Mono',monospace}
@@ -397,7 +399,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v0.88</div>
+      <div class="ver">v0.89</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">WESTEROS EDITION</div>
       <div class="dnsub">DORNE EDITION</div>
@@ -437,7 +439,6 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
 <div class="toolrow">
 <div class="tools">
   <button id="histbtn" type="button" aria-pressed="false" aria-label="Historik: visa tio dagar bakåt" title="Historik: tio dagar bakåt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.2 3.6v4.6h4.6"/><path d="M12 7.5V12l3 1.9"/></svg></button>
-  <button id="photobtn" type="button" aria-label="Foto eller video: stillbild med vågor och vind som vattenmärke" title="Foto eller video med vågor och vind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.4"/></svg></button>
   <button id="surfbtn" type="button" aria-label="Mina seshar: sparade foton efter datum" title="Mina seshar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h4v4h-4zM3.5 15h4v4h-4zM11.5 7h9M11.5 17h9"/></svg></button>
   <input type="file" id="photoin" accept="image/*,video/*" hidden>
 </div>
@@ -447,7 +448,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     <b>Modeller:</b> ECMWF WAM (0,25° ≈ 25 km, körs var 6:e timme) och DWD ICON EWAM (0,05° ≈ 5 km, ~4 dygn, körs var 12:e timme); kortet visar den högre av de två.
     <b>Våghöjd:</b> total signifikant våghöjd Hs, medräknad endast när vågriktningen (varifrån) ligger i sektorn <span id="sectxt">90°–270°, dvs. öst till väst via syd</span>. Vågor utanför sektorn räknas som platt.
     <b>Ljusa timmar:</b> civil gryning till civil skymning (solhöjd −6°), beräknat astronomiskt för punkten.
-    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar och betyg 1–10 för punch och glas. Mölle och Skäret använder Kullabergs punkt för vågor och vind. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Öppna en bild och svep åt sidan för att bläddra. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
+    <b>Historik:</b> klockknappen visar tio dagar bakåt – modellernas egen bild av hur det blev, inte gamla prognoser. Välj ett datum för att gå längre tillbaka: dagen ringas in med fyra dagar på var sida (ICON från juli 2022, ECMWF från mars 2024). <b>Foto:</b> kameraknappen i Mina seshar lägger våghöjd, vågriktning och vind (10 m, Open-Meteo) vid fototillfället som vattenmärke, för den punkt som ligger närmast bildens position. Namnet går att skriva om, och med <i>Annan plats</i> sätter du nålen var som helst i världen (utanför Europa bara ECMWF). Av en video väljer du en ruta som blir stillbild; videon ligger kvar i kamerarullen, och <i>Dela med video</i> skickar båda tillsammans. <b>Mina seshar:</b> foton du sparar hamnar i listan bakom listknappen, efter datum. Med plus lägger du till en sesh utan foto; båda kan få en kommentar och betyg 1–10 för punch och glas. Mölle och Skäret använder Kullabergs punkt för vågor och vind. Foton med mindre än fyra timmar emellan räknas som samma sesh. Med Välj slår du ihop eller delar seshar själv. Öppna en bild och svep åt sidan för att bläddra. Listan finns bara i den här telefonens webbläsare och försvinner om webbplatsdata rensas.
     <b>Data:</b> Open-Meteo Marine API (CC BY 4.0) — samma modelldata som visas i Windy. Signifikant våghöjd = medel av högsta tredjedelen; enskilda vågor kan vara ~1,9× högre.
   </div>
 </details>
@@ -1175,7 +1176,7 @@ async function shareDay(el){
     const kill=()=>ov.remove();
     ov.addEventListener('dragstart',e=>e.preventDefault());
     ov.querySelector('.close').addEventListener('click',kill);
-    ov.addEventListener('click',e=>{if(e.target===ov)kill();});
+    backdrop(ov,kill);
     // tryck i bilden: rita in/ur dagar
     img.addEventListener('click',async e=>{
       const r=img.getBoundingClientRect();
@@ -1207,6 +1208,12 @@ async function shareDay(el){
     toast(null);
     alert('Kunde inte skapa bilden.');
   }
+}
+// tryck på bakgrunden stänger bara när trycket också började där och inget fält var aktivt
+function backdrop(ov,close){
+  let ner=false;
+  ov.addEventListener('pointerdown',e=>{ner=e.target===ov&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');});
+  ov.addEventListener('click',e=>{if(ner&&e.target===ov)close();ner=false;});
 }
 function toast(msg){
   let t=document.getElementById('sharetoast');
@@ -1456,6 +1463,14 @@ function ratePad(note,val,changed){
     const dock=document.activeElement===note&&vv.scale<1.05&&document.documentElement.clientHeight-vv.height>120;
     pad.classList.toggle('dock',dock);
     pad.style.top=dock?vv.offsetTop+vv.height-pad.offsetHeight+'px':'';
+    const ov=pad.parentElement, h=dock?vv.height:0;
+    if(h===pad._h)return;                 // rulla bara när tangentbordet ändrats, inte när sidan rullas
+    pad._h=h;
+    ov.style.paddingBottom=dock?document.documentElement.clientHeight-vv.height+pad.offsetHeight+18+'px':'';
+    if(dock){
+      const n=note.getBoundingClientRect(), p=pad.getBoundingClientRect();
+      if(n.bottom>p.top-10)ov.scrollTop+=n.bottom-p.top+10;
+    }
   };
   note.addEventListener('focus',()=>{
     pad.classList.add('on');
@@ -1681,7 +1696,6 @@ async function photoFlow(file){          // utan fil: sesh utan foto
     }
     const kill=()=>{ov.remove();if(pv.src)URL.revokeObjectURL(pv.src);URL.revokeObjectURL(img.src);};
     ov.querySelector('.close').addEventListener('click',kill);
-    ov.addEventListener('click',e=>{if(e.target===ov)kill();});
     ov.addEventListener('dragstart',e=>e.preventDefault());
     async function draw(q,why){
       const my=++seq;pseq++;cur=q;nm.value=q.name;shot=null;blob=null;   // pseq: en pågående omritning hör till förra platsen
@@ -1709,7 +1723,7 @@ async function photoFlow(file){          // utan fil: sesh utan foto
         toast(null);kill();openSurfs();return;
       }
       const keep=()=>saveSurf(`${+time}_${file.size}_${file.name}${vid?'_'+ex.at.toFixed(1):''}`,+time,q,s.cond,s.cv,ex.off,note.value.trim(),pad.val)
-        .then(()=>'sparad i Mina seshar',()=>'bilden kunde inte läggas i Mina seshar')
+        .then(()=>{if($('surfov'))openSurfs();return 'sparad i Mina seshar';},()=>'bilden kunde inte läggas i Mina seshar')
         .then(m=>{toast(m);setTimeout(()=>toast(null),1800);});
       const p=n=>String(n).padStart(2,'0');
       const name=`stokefinder_${q.name.toLowerCase().replace(/[^a-zåäö0-9]+/g,'-')}_${local.getFullYear()}${p(local.getMonth()+1)}${p(local.getDate())}_${p(local.getHours())}${p(local.getMinutes())}.jpg`;
@@ -1826,7 +1840,8 @@ async function openSurfs(){
   // foton efter midnatt hör till kvällen före; en ihopslagen sesh över flera dagar räknar varje dag
   const days=a=>{const n=new Set(a.flatMap(g=>g.filter(q=>q===g[0]||q.t-g[0].t>12*36e5).map(q=>dayKey(surfT(q))))).size;return n+(n===1?' surfdag':' surfdagar');};
   ti.append(mk('h2','','Mina seshar'));
-  if(list&&list.length)ti.append(mk('div','sum',days(list)+' · '+list.length+(list.length===1?' sesh':' seshar')));
+  const sub=mk('div','sub');
+  if(list&&list.length)sub.append(mk('div','sum',days(list)+' · '+list.length+(list.length===1?' sesh':' seshar')));
   x.type='button';x.setAttribute('aria-label','Stäng');x.addEventListener('click',()=>ov.remove());
   plus.type='button';plus.title='Lägg till sesh';plus.setAttribute('aria-label','Lägg till sesh utan foto');
   plus.innerHTML='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 2v14M2 9h14"/></svg>';
@@ -1854,10 +1869,13 @@ async function openSurfs(){
     const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;
   });
   bar.append(bt,bb);
-  if(list&&list.flat().length>1)kn.append(pick);
-  kn.append(plus,x);hd.append(ti,kn);box.append(hd,bar);
+  if(list&&list.flat().length>1)sub.append(pick);
+  const cam=mk('button','plus cam');cam.type='button';cam.title='Lägg till foto eller video';cam.setAttribute('aria-label','Lägg till foto eller video');
+  cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.600-2.200h6.800L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.400"/></svg>';
+  cam.addEventListener('click',()=>{if(!$('shareov'))$('photoin').click();});
+  kn.append(cam,plus,x);hd.append(ti,kn);box.append(hd);if(sub.childNodes.length)box.append(sub);box.append(bar);
   if(!list)box.append(mk('div','none','Listan gick inte att läsa. I privat läge kan webbläsaren inte spara foton.'));
-  else if(!list.length)box.append(mk('div','none','Inga seshar än. Tryck på plus för att lägga till en utan foto. Eller tryck på kameran på startsidan, välj ett foto eller en video och tryck Spara. Äldre seshar går också bra.'));
+  else if(!list.length)box.append(mk('div','none','Inga seshar än. Tryck på kameran, välj ett foto eller en video och tryck Spara. Eller tryck på plus för att lägga till en sesh utan foto. Äldre seshar går också bra.'));
   else{
     const months=new Map();
     list.forEach(g=>{const d=surfT(g[0]),k=MONTHS[d.getMonth()]+' '+d.getFullYear();if(!months.has(k))months.set(k,[]);months.get(k).push(g);});
@@ -1922,8 +1940,7 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
     kill();openSurfs();
   });
   btn('close','Stäng',kill);
-  let slut=0;                             // när senaste draget slutade; klicket efter ett drag ska inte stänga
-  ov.addEventListener('click',e=>{if(e.target===ov&&Date.now()-slut>400)kill();});
+  backdrop(ov,kill);
   const n=flat?flat.indexOf(q):-1;let bytt=false;
   const go=async d=>{
     const nx=n>=0&&flat[n+d];
@@ -1944,7 +1961,7 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
     });
     im.addEventListener('pointerup',async e=>{
       if(e.pointerId!==id)return;
-      id=null;if(Math.abs(dx)>5)slut=Date.now();
+      id=null;
       if(Math.abs(dx)<50||!await go(dx<0?1:-1))ner();
     });
     im.addEventListener('pointercancel',e=>{if(e.pointerId===id){id=null;ner();}});
@@ -1973,7 +1990,6 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
 }
 $('surfbtn').addEventListener('click',openSurfs);
 
-$('photobtn').addEventListener('click',()=>$('photoin').click());
 $('photoin').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)photoFlow(f);});
 
 document.getElementById('days').addEventListener('pointerdown',e=>{
