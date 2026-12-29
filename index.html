@@ -269,6 +269,15 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov.sel .bar{display:block}
 #surfov .bar p{margin:0 0 8px;font-size:11px;line-height:1.5;opacity:.85}
 #surfov .bar button{width:100%;max-width:420px;height:44px;border:none;border-radius:10px;background:#EB0D6E;color:#F5EFE6;font:700 15px 'IBM Plex Mono',monospace;cursor:pointer}
+#surfov .bar .kn{gap:8px;max-width:420px;margin:0 auto}
+#surfov .bar .kn button{flex:1}
+#surfov .bar .bort{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(245,239,230,.6)}
+#surfov .angra{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2;max-width:532px;margin:0 auto;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:14px;background:#F5EFE6;color:#1B1512;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#surfov .angra span{flex:1}
+#surfov .angra button{height:44px;border:none;border-radius:10px;padding:0 18px;background:#1B1512;color:#FFCB2E;font:700 14px 'IBM Plex Mono',monospace;cursor:pointer}
+#surfov .angra .x{width:44px;padding:0;background:none;color:#1B1512}
+#surfov.sel .angra{display:none}
+#surfov .in:has(+.angra){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #surfov .bar button:disabled{background:rgba(245,239,230,.16);color:rgba(245,239,230,.5)}
 #surfov .row b{display:block;font-size:14px}
 #surfov .row span{display:block}
@@ -475,7 +484,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.05</div>
+      <div class="ver">v1.06</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2062,6 +2071,41 @@ async function nyaMotiv(list){
     const ov=$('surfov');if(ov&&!ov.classList.contains('sel'))openSurfs();
   }catch(e){}
 }
+// tar bort bilder; det borttagna ligger kvar i minnet och går att ångra tills nästa borttagning eller tills appen startas om
+let angra=null;                           // {bilder:[[uppgifter, stor bild]], andrade:[[före, efter]], text}
+async function taBort(grupper,ids){
+  const ber=grupper.filter(g=>g.some(q=>ids.has(q.id))), bilder=[], andrade=[], falt=Object.keys(BETYG);
+  await surfTx('readwrite',tx=>{
+    const st=tx.objectStore('surfar'), bi=tx.objectStore('bilder');
+    ber.forEach(g=>{
+      const lasta=[];
+      g.forEach((q,i)=>{const rq=st.get(q.id);rq.onsuccess=()=>{
+        if(rq.result)lasta.push(rq.result);
+        if(i<g.length-1)return;           // hela seshen är läst
+        const ut=lasta.filter(p=>ids.has(p.id)), kvar=lasta.filter(p=>!ids.has(p.id));
+        ut.forEach(p=>{const rb=bi.get(p.id);rb.onsuccess=()=>{bilder.push([p,rb.result]);st.delete(p.id);bi.delete(p.id);};});
+        if(kvar.length&&ut.some(p=>p.note||falt.some(k=>p[k]))){   // seshens kommentar och betyg flyttar till bilden som blir först
+          const m=mainPic(kvar), ny={...m,note:seshNote([mainPic(lasta),...lasta].filter(p=>p===m||ut.includes(p))),...Object.fromEntries(falt.map(k=>[k,seshBetyg(lasta,k)]))};
+          st.put(ny);andrade.push([m,ny]);
+        }
+      };});
+    });
+  });
+  bilder.forEach(([p])=>molnRaderad(p.id));
+  const n=bilder.length, hela=ber.filter(g=>g.every(q=>ids.has(q.id))), sesh=hela.length===ber.length;
+  angra={bilder,andrade,text:sesh?(ber.length===1?'Seshen är borttagen':ber.length+' seshar borttagna'):n===1?'Bilden är borttagen':n+' bilder borttagna'};
+}
+async function angraBort(){
+  const a=angra;
+  await surfTx('readwrite',tx=>{
+    const st=tx.objectStore('surfar'), bi=tx.objectStore('bilder');
+    a.bilder.forEach(([p,stor])=>{const rq=st.get(p.id);rq.onsuccess=()=>{if(!rq.result){st.put(p);if(stor)bi.put(stor);}};});
+    a.andrade.forEach(([fore,efter])=>{const rq=st.get(fore.id);rq.onsuccess=()=>{if(rq.result&&avtryck(rq.result)===avtryck(efter))st.put(fore);};});   // ändrad sedan dess: rör inte
+  });
+  const ids=new Set(a.bilder.map(([p])=>p.id));
+  lsSet('molnrad',lsGet('molnrad',[]).filter(id=>!ids.has(id)));
+  if(angra===a)angra=null;
+}
 async function openSurfs(){
   let ov=$('surfov');
   if(!ov){ov=mk('div');ov.id='surfov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Mina seshar');document.body.appendChild(ov);}
@@ -2079,28 +2123,34 @@ async function openSurfs(){
   plus.innerHTML='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 2v14M2 9h14"/></svg>';
   plus.addEventListener('click',()=>{if(!$('shareov'))photoFlow(null);});
   // välj bilder för att slå ihop eller dela seshar
-  const sel=new Set(), marks=[], pick=mk('button','val','Välj'), bar=mk('div','bar'), bt=mk('p'), bb=mk('button');
+  const sel=new Set(), marks=[], pick=mk('button','val','Välj'), bar=mk('div','bar'), bt=mk('p'), bb=mk('button'), tb=mk('button','bort','Ta bort'), bk=mk('div','kn');
   const on=()=>ov.classList.contains('sel');
   const paint=()=>{
     marks.forEach(([el,a])=>{const v=on()&&a.every(q=>sel.has(q.id));el.classList.toggle('on',v);if(on())el.setAttribute('aria-pressed',v);else el.removeAttribute('aria-pressed');});
     const hit=(list||[]).filter(g=>g.some(q=>sel.has(q.id))), hel=hit.length===1&&hit[0].every(q=>sel.has(q.id));
+    tb.disabled=!sel.size;tb.textContent=sel.size?'Ta bort ('+sel.size+')':'Ta bort';
     bb.disabled=!hit.length||(hel&&hit[0].length<2);
     bb.textContent=hit.length>1||bb.disabled?'Slå ihop':hel?'Dela upp':'Gör till egen sesh';
-    bt.textContent=!hit.length?'Välj rader att slå ihop, eller bilder att dela av.':hit.length>1?'De valda bilderna blir en sesh.'
-      :bb.disabled?'Välj en rad till för att slå ihop.':hel?'Varje bild blir en egen sesh. Avmarkera de små bilder som ska höra ihop.':'De valda bilderna blir en egen sesh.';
+    bt.textContent=!hit.length?'Välj rader att slå ihop eller ta bort, eller bilder att dela av.':hit.length>1?'De valda bilderna blir en sesh.'
+      :bb.disabled?'Välj en rad till för att slå ihop, eller ta bort den här.':hel?'Varje bild blir en egen sesh. Avmarkera de små bilder som ska höra ihop.':'De valda bilderna blir en egen sesh.';
   };
   const tap=(a,open)=>()=>{
     if(!on()){open();return;}
     const all=a.every(q=>sel.has(q.id));a.forEach(q=>all?sel.delete(q.id):sel.add(q.id));paint();
   };
-  ov.classList.remove('sel');pick.type=bb.type='button';
+  ov.classList.remove('sel');pick.type=bb.type=tb.type='button';
   pick.addEventListener('click',()=>{sel.clear();pick.textContent=ov.classList.toggle('sel')?'Klar':'Välj';paint();});
   bb.addEventListener('click',async()=>{
     bb.disabled=true;
     try{await regroup(list,sel);}catch(e){alert('Ändringen gick inte att spara.');paint();return;}
     const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;
   });
-  bar.append(bt,bb);
+  tb.addEventListener('click',async()=>{
+    tb.disabled=bb.disabled=true;
+    try{await taBort(list,sel);}catch(e){alert('Bilderna gick inte att ta bort.');paint();return;}
+    const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;
+  });
+  bk.append(tb,bb);bar.append(bt,bk);
   if(list&&list.length){
     const sb=mk('button','val','Statistik'), hog=mk('div','hog');sb.type='button';sb.addEventListener('click',()=>openStat(list));
     hog.append(sb);if(list.flat().length>1)hog.append(pick);sub.append(hog);
@@ -2164,6 +2214,16 @@ async function openSurfs(){
     });
   }
   ov.replaceChildren(box);
+  if(angra){
+    const a=mk('div','angra'), u=mk('button','','Ångra'), k=mk('button','x','\u2715');u.type=k.type='button';a.setAttribute('role','status');k.setAttribute('aria-label','Stäng');
+    u.addEventListener('click',async()=>{
+      u.disabled=true;
+      try{await angraBort();}catch(e){alert('Det gick inte att ångra. Försök igen.');u.disabled=false;return;}
+      const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;
+    });
+    k.addEventListener('click',()=>{angra=null;a.remove();});
+    a.append(mk('span','',angra.text),u,k);ov.append(a);
+  }
 }
 /* ---------- molnet: frivillig inloggning, synk av seshar (utan stora bilder) och topplista ---------- */
 // nyckeln är publik; det är databasens egna regler som avgör vem som får läsa och skriva vad
@@ -2244,7 +2304,8 @@ async function synkaNu(){
     del.forEach(r=>{if(r.raderad)delete bas.rader[r.id];else bas.rader[r.id]=[avtryck(r.data),sv.get(r.id)];});
     lsSet('molnbas',bas);
   }
-  lsSet('molnrad',lsGet('molnrad',[]).filter(id=>!bort.has(id)&&!lokal.has(id)));
+  const finns=new Set((await surfTx('readonly',tx=>tx.objectStore('surfar').getAllKeys())).map(String));   // läs om: något kan ha tagits bort under synken
+  lsSet('molnrad',lsGet('molnrad',[]).filter(id=>!bort.has(id)&&!finns.has(id)));
   // antal seshar per år till topplistan
   const nu=new Map(Object.keys(bas.antal).map(y=>[y,0]));
   groupSeshar(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll())).forEach(g=>{const y=seshDag(g,g[0]).slice(0,4);if(+y>=TOPPSTART)nu.set(y,(nu.get(y)||0)+1);});
@@ -2608,17 +2669,7 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
     const a=document.createElement('a');a.href=url;a.download=f.name;a.click();
   });
   btn('del','Ta bort',async()=>{
-    if(!confirm('Ta bort den här bilden ur Mina seshar?'))return;
-    try{await surfTx('readwrite',tx=>{
-      const st=tx.objectStore('surfar'), kvar=g.filter(p=>p!==q);
-      if(forst&&kvar.length){             // seshens kommentar och betyg flyttar till nästa bild
-        const rq=st.get(mainPic(kvar).id);
-        rq.onsuccess=()=>{const r=rq.result;if(r)st.put({...r,note:seshNote([q,r]),...Object.fromEntries(Object.keys(BETYG).map(k=>[k,q[k]||r[k]||null]))});};
-      }
-      st.delete(q.id);tx.objectStore('bilder').delete(q.id);
-    });}
-    catch(e){alert('Bilden gick inte att ta bort.');return;}
-    molnRaderad(q.id);
+    try{await taBort([g],new Set([q.id]));}catch(e){alert('Bilden gick inte att ta bort.');return;}
     kill();openSurfs();
   });
   btn('close','Stäng',kill);

@@ -26,6 +26,7 @@ Det som är planerat men inte byggt i The Endless Stokefinder. Det som byggs str
 - **Ändra och Lägg till foto** (2026-12-28): att filväljaren öppnas från en sparad sesh och att fotot ersätter motivbilden.
 - **Svep mellan bilder** (2026-12-28): att svepet på bilden känns rätt och inte krockar med Safaris svep från skärmkanten.
 - **Betyg punch, glas och åklängd** (2026-12-28): att de tre raderna med sifferknappar lägger sig precis ovanför tangentbordet, inte täcker kommentaren och att tangentbordet ligger kvar när man trycker på dem.
+- **Ta bort flera och Ångra** (2026-12-29): att Ångra-raden längst ner går att nå och att bilderna kommer tillbaka.
 - **Välj, slå ihop och dela seshar** (2026-12-28): att bocka för rader och små bilder med fingret och att knappen längst ner går fri från hemstrecket.
 - **Sesh utan foto** (2026-12-27): plusknappen, datumhjulet och kommentarfältet med tangentbordet uppe.
 - **Kartan för egen plats** (2026-12-27): dra och nypa i kartan, och att platsen finns kvar till nästa foto.
