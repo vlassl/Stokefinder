@@ -331,7 +331,19 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov .synk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:11px}
 #surfov .synk span{flex:1 1 110px;opacity:.75}
 #surfov .synk .val{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#surfov.sel .synk{display:none}
+#surfov.sel .synk,#surfov.sel .vem{display:none}
+/* användarnamnet bredvid rubriken; andra raden syns bara när ändringar väntar på att synkas */
+#surfov .tit{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+#surfov .hd{gap:8px}
+#surfov .hd .kn{gap:7px}
+#surfov .tit h2{flex:none}
+#surfov .vem{min-width:0;height:36px;padding:0 8px;border:none;border-radius:18px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 12px/1.25 'IBM Plex Mono',monospace;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#surfov .vem:active{opacity:.6}
+#surfov .vem span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#surfov .vem .ej{font-size:10px;color:#FFCB2E}
+#surfov .vem.vantar{box-shadow:inset 0 0 0 1.5px #FFCB2E}
+@media(max-width:399px){#surfov .tit h2{font-size:20px}#surfov .tit{gap:6px}}
+@media(max-width:359px){#surfov .tit{flex-direction:column;align-items:flex-start;gap:3px}#surfov .vem{max-width:100%}}
 #statov .konto{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 #statov .konto p{margin:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 #statov .konto button{height:46px;border-radius:10px}
@@ -483,7 +495,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.10</div>
+      <div class="ver">v1.11</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -1983,7 +1995,7 @@ async function surfTx(mode,fn,franMolnet){          // fn får transaktionen och
   const db=await surfDb();
   return new Promise((ok,no)=>{
     const tx=db.transaction(['surfar','bilder'],mode), rq=fn(tx);
-    tx.oncomplete=()=>{ok(rq?rq.result:undefined);if(mode==='readwrite'&&!franMolnet)synkSnart();};   // varje ändring synkas
+    tx.oncomplete=()=>{ok(rq?rq.result:undefined);if(mode==='readwrite'&&!franMolnet){synkVantar();synkSnart();}};   // varje ändring synkas
     tx.onerror=tx.onabort=()=>no(tx.error);
   });
 }
@@ -2112,9 +2124,9 @@ async function openSurfs(){
   try{list=(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll()));nyaMotiv(list);list=groupSeshar(list);}catch(e){list=null;}
   const flat=(list||[]).flatMap(g=>{const m=mainPic(g);return [m,...g.filter(p=>p!==m)];});   // ordningen man sveper i
   flat.sesh=new Map((list||[]).flatMap(g=>g.map(q=>[q,g])));
-  const box=mk('div','in'), hd=mk('div','hd'), ti=mk('div'), x=mk('button','x','\u2715'), kn=mk('div','kn'), plus=mk('button','plus');
+  const box=mk('div','in'), hd=mk('div','hd'), ti=mk('div','tit'), x=mk('button','x','\u2715'), kn=mk('div','kn'), plus=mk('button','plus');
   const days=a=>{const n=new Set(a.flatMap(g=>g.map(q=>seshDag(g,q)))).size;return n+(n===1?' surfdag':' surfdagar');};
-  ti.append(mk('h2','','Mina seshar'));
+  ti.append(mk('h2','','Mina seshar'));if(konto())ti.append(vemKnapp());
   const sub=mk('div','sub');
   if(list&&list.length)sub.append(mk('div','sum',days(list)+' · '+list.length+(list.length===1?' sesh':' seshar')));
   x.type='button';x.setAttribute('aria-label','Stäng');x.addEventListener('click',()=>ov.remove());
@@ -2157,7 +2169,7 @@ async function openSurfs(){
   const cam=mk('button','plus cam');cam.type='button';cam.title='Lägg till foto eller video';cam.setAttribute('aria-label','Lägg till foto eller video');
   cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.600-2.200h6.800L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.400"/></svg>';
   cam.addEventListener('click',()=>{if($('shareov'))return;fotoTill=null;$('photoin').click();});
-  kn.append(cam,plus,x);hd.append(ti,kn);box.append(hd);if(sub.childNodes.length)box.append(sub);box.append(synkRad(),bar);
+  kn.append(cam,plus,x);hd.append(ti,kn);box.append(hd);if(sub.childNodes.length)box.append(sub);if(!konto())box.append(synkRad());box.append(bar);
   if(!list)box.append(mk('div','none','Listan gick inte att läsa. I privat läge kan webbläsaren inte spara foton.'));
   else if(!list.length)box.append(mk('div','none','Inga seshar än. Tryck på kameran, välj ett foto eller en video och tryck Spara. Eller tryck på plus för att lägga till en sesh utan foto. Äldre seshar går också bra.'));
   else{
@@ -2256,14 +2268,24 @@ function avtryck(q){                     // samma uppgifter ger samma avtryck, o
 }
 // bara tryck på Ta bort raderar i molnet; en sesh som bara saknas i telefonen hämtas tillbaka
 const molnRaderad=id=>lsSet('molnrad',[...new Set([...lsGet('molnrad',[]),id])]);
-const synk={kor:null,igen:false,timer:null,tid:null,fel:''};
+const synk={kor:null,igen:false,timer:null,tid:null,fel:'',andr:0};
 const synkText=()=>synk.kor?'Synkar …':synk.fel?synk.fel:synk.tid?'Synkad '+fmtHM(synk.tid):'Inte synkad än';
-const synkVisa=()=>document.querySelectorAll('.synktext').forEach(e=>{e.textContent=synkText();});
+const synkVisa=()=>{document.querySelectorAll('.synktext').forEach(e=>{e.textContent=synkText();});document.querySelectorAll('#surfov .vem').forEach(vemFyll);};
+// ändringar som inte har nått kontot än; minns även när appen stängs
+function synkVantar(){if(!konto())return;synk.andr++;if(!lsGet('molnvantar',0))lsSet('molnvantar',Date.now());setTimeout(synkVisa,10500);}
+const ejSynkad=()=>{const t=lsGet('molnvantar',0);return !!t&&(!!synk.fel||Date.now()-t>1e4);};   // en vanlig synk tar någon sekund och ska inte varna
+function vemFyll(b){                     // användarnamnet, med varning om de senaste ändringarna inte är synkade
+  const k=konto(), ej=!!k&&ejSynkad(), n=k?(k.namn||'Konto'):'Logga in';
+  b.classList.toggle('vantar',ej);b.setAttribute('aria-label',k?'Konto: '+n+(ej?', ej synkad':''):n);
+  b.replaceChildren(mk('span','',n));if(ej)b.append(mk('span','ej','ej synkad'));
+}
+function vemKnapp(){const b=mk('button','vem');b.type='button';b.addEventListener('click',openKonto);vemFyll(b);return b;}
 function synkSnart(ms=1500){if(!konto())return;clearTimeout(synk.timer);synk.timer=setTimeout(synka,ms);}
 function synka(){
   if(!konto())return Promise.resolve();
   if(synk.kor){synk.igen=true;return synk.kor;}
-  synk.kor=synkaNu().then(()=>{synk.fel='';synk.tid=new Date();},e=>{synk.fel=!konto()?'Logga in igen':navigator.onLine===false||!e.status?'Väntar på nät':'Synken misslyckades';})
+  const n=synk.andr;
+  synk.kor=synkaNu().then(()=>{synk.fel='';synk.tid=new Date();if(n===synk.andr)lsSet('molnvantar',0);},e=>{synk.fel=!konto()?'Logga in igen':navigator.onLine===false||!e.status?'Väntar på nät':'Synken misslyckades';})
     .then(()=>{synk.kor=null;synkVisa();if(synk.igen){synk.igen=false;synkSnart();}});
   synkVisa();return synk.kor;
 }
@@ -2316,10 +2338,9 @@ async function synkaNu(){
   lsSet('molnbas',bas);
   const ov=$('surfov');if(bytt&&ov&&!ov.classList.contains('sel')){const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;}
 }
-function synkRad(){                      // raden överst i Mina seshar
-  const k=konto(), d=mk('div','synk'), kn=(t,fn)=>{const b=mk('button','val',t);b.type='button';b.addEventListener('click',fn);d.append(b);};
-  d.append(mk('span',k?'synktext':'',k?synkText():'Sparas bara i den här telefonen'));
-  kn(k?(k.namn||'Konto'):'Logga in',openKonto);
+function synkRad(){                      // utan konto: raden överst i Mina seshar
+  const d=mk('div','synk'), b=mk('button','val','Logga in');b.type='button';b.addEventListener('click',openKonto);
+  d.append(mk('span','','Sparas bara i den här telefonen'),b);
   return d;
 }
 function ruta(namn,titel){               // helsida i samma stil som statistiken
@@ -2367,7 +2388,7 @@ function openKonto(){
       const p=await rest('profiler?select=namn&id=eq.'+k.uid);
       if(!p.length){lsSet('moln',null);return 'Adressen är inte inbjuden.';}
       lsSet('moln',{...konto(),namn:p[0].namn});
-      synkSnart(0);uppdatera();if(p[0].namn)inne();else namn();
+      synkVantar();synkSnart(0);uppdatera();if(p[0].namn)inne();else namn();
     },[['Annan adress',epost]]);
   const namn=()=>steg('Välj ett användarnamn. Andra inloggade ser namnet och hur många seshar du har per vecka från '+TOPPSTART+', inget annat.',
     {type:'text',autocomplete:'nickname',minLength:2,maxLength:20,required:true,placeholder:'användarnamn',etikett:'Användarnamn',value:konto()?.namn||''},'Spara',async v=>{
@@ -2383,13 +2404,13 @@ function openKonto(){
     kn('Synka nu','on',synka);kn('Byt användarnamn','',namn);
     kn('Logga ut','',async()=>{
       if(!confirm('Logga ut? Seshar i telefonen ligger kvar, men synkas inte.'))return;
-      const t=await molnToken().catch(()=>null);lsSet('moln',null);synk.tid=null;synk.fel='';
+      const t=await molnToken().catch(()=>null);lsSet('moln',null);lsSet('molnvantar',0);synk.tid=null;synk.fel='';
       if(t)molnFetch('/auth/v1/logout?scope=local',{method:'POST',token:t}).catch(()=>{});
       uppdatera();ov.remove();
     });
     kr.replaceChildren(d);
   };
-  const uppdatera=()=>document.querySelector('#surfov .synk')?.replaceWith(synkRad());
+  const uppdatera=async()=>{const o=$('surfov');if(o){const y=o.scrollTop;await openSurfs();o.scrollTop=y;}};
   const k=konto();if(!k)epost();else if(k.namn)inne();else namn();
 }
 // veckan inom kalenderåret: dagarna före vecka 1 räknas dit och de efter årets sista vecka till den
