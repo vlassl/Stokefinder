@@ -8,7 +8,6 @@ Det som är planerat men inte byggt i The Endless Stokefinder. Det som byggs str
 
 ## Mina seshar
 
-- **Inloggning och synk** (2026-12-28): byggt i v1.04, *väntar på Victor*: egen mejlavsändare och kod i mejlmallarna hos Supabase, och den hemliga nyckeln till nattkopian på minidatorn. Därefter provas inloggningen på riktigt.
 - **Stora bilder** (2026-12-28): synkas inte, bara miniatyrerna. De stora ligger i telefonen där de lades in och försvinner om webbplatsdata rensas. Öppen fråga: räcker det att fotona också ligger i kamerarullen?
 
 ## Garmin

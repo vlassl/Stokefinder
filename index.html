@@ -483,7 +483,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.09</div>
+      <div class="ver">v1.10</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2344,7 +2344,7 @@ function openKonto(){
       b.disabled=false;});
     kr.replaceChildren(f);if(!falt.value)i.focus();
   };
-  const epost=()=>steg('Logga in, så sparas dina seshar också i molnet och följer med till en ny telefon. De stora bilderna stannar i telefonen. Bara inbjudna adresser.',
+  const epost=()=>steg('Logga in, så sparas dina seshar också på Supabase och följer med till en ny telefon. De stora bilderna stannar i telefonen. Bara inbjudna adresser.',
     {type:'email',autocomplete:'email',required:true,placeholder:'mejladress',etikett:'Mejladress'},'Skicka kod',async v=>{
       v=v.toLowerCase();
       try{await molnFetch('/auth/v1/otp',{method:'POST',body:{email:v,create_user:true}});}
