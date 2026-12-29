@@ -19,7 +19,7 @@ Det som är planerat men inte byggt i The Endless Stokefinder. Det som byggs str
 
 ## Att prova på iPhone
 
-- **Flatspell the Game** (2026-12-29, spelas bara av inloggade; utloggade ser startskärmen med länk till inloggningen): att pannkakan går att träffa, att spelet flyter liggande, att rotationsskärmen släpper när telefonen vrids, och ljudet.
+- **Flatspell the Game** (2026-12-29, tillfälligt avstängt med SPEL_PA i index.html; spelas bara av inloggade; utloggade ser startskärmen med länk till inloggningen): att pannkakan går att träffa, att spelet flyter liggande, att rotationsskärmen släpper när telefonen vrids, och ljudet.
 - **Inloggning, synk och topplista** (2026-12-28): att koden från mejlet går att klistra in, att inloggningen ligger kvar när appen öppnas från hemskärmen och att en andra telefon får samma seshar.
 - **Bildhögen i Mina seshar** (2026-12-29): att svepet på högen byter bild utan att öppna den eller krocka med Safaris svep från skärmkanten.
 - **Statistik** (2026-12-28): att tabellen och grafen får plats och att de surfbara dagarna hämtas på mobilnätet.
