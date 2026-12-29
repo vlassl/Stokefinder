@@ -236,7 +236,20 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov h3{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#FFCB2E;margin:20px 0 6px}
 #surfov .row{display:flex;align-items:center;gap:12px;width:100%;padding:7px 0;border:none;border-top:1px solid rgba(245,239,230,.16);background:none;color:inherit;text-align:left;cursor:pointer;font:500 12px/1.5 'IBM Plex Mono',monospace}
 #surfov .row img{width:84px;height:63px;flex:none;object-fit:cover;border-radius:6px;background:#3D2418}
-#surfov .more{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 9px 96px}
+/* seshens bilder i en hög som prognoskorten: samma yta som en ensam bild, så att texten står i linje */
+#surfov .bilder{position:relative;isolation:isolate;width:84px;height:63px;flex:none;touch-action:pan-y}
+#surfov .bilder img{position:absolute;left:0;top:0;width:78px;height:57px;visibility:hidden}
+#surfov .bilder .fram,#surfov .bilder .bak,#surfov .bilder .bak2{visibility:visible}
+#surfov .bilder .fram{z-index:2;box-shadow:0 0 0 1.5px #1B1512}
+#surfov .bilder .bak{z-index:1;left:6px;top:6px}
+#surfov .bilder.tre img{width:74px;height:53px}
+#surfov .bilder.tre .bak{left:5px;top:5px;box-shadow:0 0 0 1.5px #1B1512}
+#surfov .bilder.tre .bak2{left:10px;top:10px}
+#surfov .bilder .swl{animation:swl .16s ease-out}
+#surfov .bilder .swr{animation:swr .16s ease-out}
+/* de små bilderna visas bara i Välj, där en enskild bild ska gå att bocka för */
+#surfov .more{display:none;flex-wrap:wrap;gap:6px;padding:0 0 9px 96px}
+#surfov.sel .more{display:flex}
 #surfov .more button{padding:0;border:none;border-radius:5px;background:none;cursor:pointer;line-height:0}
 #surfov .more img{width:56px;height:42px;object-fit:cover;border-radius:5px;background:#3D2418}
 #surfov .val{height:36px;flex:none;border:none;border-radius:18px;padding:0 14px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 13px 'IBM Plex Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -462,7 +475,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.04</div>
+      <div class="ver">v1.05</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -1814,6 +1827,7 @@ async function photoFlow(file,edit){     // utan fil: sesh utan foto. edit = spa
     const ex=man?{time:new Date(),off:null,lat:null,lon:null}:vid?await pickFrame(file):readExif(await file.slice(0,768*1024).arrayBuffer());
     if(!ex)return;                        // stängde utan att välja ruta
     if(edit)edit=await surfTx('readonly',tx=>tx.objectStore('surfar').get(edit.id))||edit;
+    const sg=edit&&groupSeshar(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll())).find(g=>g.some(p=>p.id===edit.id)), bild2=!!sg&&mainPic(sg).id!==edit.id;   // kommentaren skrivs bara på seshens första bild
     const dummy=man&&(!edit||isDummy(edit)), off=edit?edit.off:ex.off;
     const img=dummy?null:man?await sparatFoto(edit):new Image();
     if(!man)await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=URL.createObjectURL(vid?ex.frame:file);});
@@ -1864,7 +1878,7 @@ async function photoFlow(file,edit){     // utan fil: sesh utan foto. edit = spa
       },400);});
       ov.append(when);
     }
-    ov.append(note,pad);
+    if(!bild2)ov.append(note,pad);
     let mine=null;                        // nålen som sattes i den här bilden
     other.addEventListener('click',async()=>{
       const p=await pickPlace(pos||cur);if(!p)return;
@@ -2027,6 +2041,7 @@ async function regroup(list,sel){
   });
 }
 const mainPic=g=>g.find(p=>!isDummy(p))||g[0];   // ett riktigt foto går före affischen
+const seshNote=g=>[...new Set(g.map(p=>p.note).filter(Boolean))].join(' · ');   // kommentaren hör till seshen och skrivs på den första bilden
 // affischer från före v0.90 ritas om en gång med platsens motiv
 let motivKlart=false;
 async function nyaMotiv(list){
@@ -2053,6 +2068,7 @@ async function openSurfs(){
   let list=null;
   try{list=(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll()));nyaMotiv(list);list=groupSeshar(list);}catch(e){list=null;}
   const flat=(list||[]).flatMap(g=>{const m=mainPic(g);return [m,...g.filter(p=>p!==m)];});   // ordningen man sveper i
+  flat.sesh=new Map((list||[]).flatMap(g=>g.map(q=>[q,g])));
   const box=mk('div','in'), hd=mk('div','hd'), ti=mk('div'), x=mk('button','x','\u2715'), kn=mk('div','kn'), plus=mk('button','plus');
   const days=a=>{const n=new Set(a.flatMap(g=>g.map(q=>seshDag(g,q)))).size;return n+(n===1?' surfdag':' surfdagar');};
   ti.append(mk('h2','','Mina seshar'));
@@ -2102,8 +2118,25 @@ async function openSurfs(){
       box.append(mk('h3','',k+' · '+days(a)));
       a.forEach(g=>{
         const q=mainPic(g);
-        const r=mk('button','row'), im=mk('img'), tx=mk('span'), z=g[g.length-1], t0=fmtHM(surfT(g[0])), t1=fmtHM(surfT(z)), lang=z.t-g[0].t>12*36e5&&surfDay(z)!==surfDay(g[0]);
-        r.type='button';im.src=q.thumb;im.alt='';
+        const alla=[q,...g.filter(p=>p!==q)], r=mk('button','row'), im=mk(g.length>1?'span':'img'), tx=mk('span'), z=g[g.length-1], t0=fmtHM(surfT(g[0])), t1=fmtHM(surfT(z)), lang=z.t-g[0].t>12*36e5&&surfDay(z)!==surfDay(g[0]);
+        r.type='button';
+        let fram=0, svept=0;              // bilden överst i högen
+        if(g.length===1){im.src=q.thumb;im.alt='';}
+        else{
+          im.className='bilder'+(g.length>2?' tre':'');
+          const bs=alla.map(p=>{const i=mk('img');i.src=p.thumb;i.alt='';im.append(i);return i;});
+          const lagg=()=>bs.forEach((i,j)=>{i.className=['fram','bak','bak2'][(j-fram+bs.length)%bs.length]||'';});
+          let sx=null, sy=0;
+          im.addEventListener('touchstart',e=>{const t=e.touches[0];sx=e.touches.length===1?t.clientX:null;sy=t.clientY;},{passive:true});
+          im.addEventListener('touchend',e=>{
+            if(sx==null)return;
+            const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;sx=null;
+            if(Math.abs(dx)<30||Math.abs(dx)<1.5*Math.abs(dy))return;
+            svept=Date.now();fram=(fram+(dx<0?1:-1)+bs.length)%bs.length;lagg();bs[fram].classList.add(dx<0?'swl':'swr');
+            if(navigator.vibrate)navigator.vibrate(10);
+          },{passive:true});
+          lagg();
+        }
         const tid=mk('span','tid');tid.append(mk('span','','kl '+t0+(lang?' – '+surfDay(z)+' kl '+t1:t1!==t0?'–'+t1:'')));
         Object.entries(BETYG).forEach(([k,[namn,ikon]])=>{
           const v=seshBetyg(g,k);
@@ -2113,8 +2146,13 @@ async function openSurfs(){
         tx.append(mk('b','',surfDay(g[0])+' · '+[...new Set(g.map(p=>p.spot))].join(' + ')),
           tid,mk('span','cond',surfCond(q)));
         [...new Set(g.map(p=>p.note).filter(Boolean))].forEach(n=>tx.append(mk('span','note','\u201d'+n+'\u201d')));
-        r.append(im,tx);r.addEventListener('click',tap(g,()=>showSurf(q,flat)));marks.push([r,g]);box.append(r);
-        if(g.length>1){                   // seshens övriga bilder
+        r.append(im,tx);
+        r.addEventListener('click',e=>{
+          if(im.contains(e.target)&&Date.now()-svept<500)return;   // svepet ska inte öppna bilden
+          tap(g,()=>showSurf(im.contains(e.target)?alla[fram]:q,flat))();
+        });
+        marks.push([r,g]);box.append(r);
+        if(g.length>1){                   // seshens övriga bilder, för att dela seshen
           const st=mk('div','more');
           g.filter(p=>p!==q).forEach(p=>{
             const b=mk('button'), i=mk('img');b.type='button';b.setAttribute('aria-label',p.spot+' kl '+fmtHM(surfT(p)));
@@ -2377,7 +2415,7 @@ function samlaStat(list,spot,omr){
   const sesh=[], dagar=new Map(), man=new Map();
   list.forEach(g=>{
     const ps=g.filter(q=>omr?omr.includes(punktFor(q)):!spot||q.spot===spot);if(!ps.length)return;
-    const bt=Object.fromEntries(Object.keys(BETYG).map(k=>[k,seshBetyg(ps,k)]));bt.tot=samlatBetyg(bt);
+    const bt=Object.fromEntries(Object.keys(BETYG).map(k=>[k,seshBetyg(ps,k)||seshBetyg(g,k)]));bt.tot=samlatBetyg(bt);
     sesh.push({d:seshDag(g,ps[0]),bt,q:mainPic(ps)});
     ps.forEach(q=>{const d=seshDag(g,q),p=punktFor(q);if(!dagar.has(d))dagar.set(d,new Set());if(p){
       const n=d.slice(0,7);dagar.get(d).add(p);if(!man.has(n))man.set(n,new Set());
@@ -2561,6 +2599,7 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
   im.src=url;im.alt=q.spot+' '+surfDay(q);if(liten)im.style.width='100%';
   const kill=()=>{ov.remove();URL.revokeObjectURL(url);};
   const btn=(cls,text,fn)=>{const b=mk('button',cls,text);b.type='button';b.addEventListener('click',fn);btns.append(b);};
+  const g=flat&&flat.sesh&&flat.sesh.get(q)||[q], forst=mainPic(g)===q;   // kommentar och betyg hör till seshens första bild
   btn('share','Dela',async()=>{
     const f=new File([blob],`stokefinder_${dayKey(d)}.jpg`,{type:'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
@@ -2570,7 +2609,14 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
   });
   btn('del','Ta bort',async()=>{
     if(!confirm('Ta bort den här bilden ur Mina seshar?'))return;
-    try{await surfTx('readwrite',tx=>{tx.objectStore('surfar').delete(q.id);tx.objectStore('bilder').delete(q.id);});}
+    try{await surfTx('readwrite',tx=>{
+      const st=tx.objectStore('surfar'), kvar=g.filter(p=>p!==q);
+      if(forst&&kvar.length){             // seshens kommentar och betyg flyttar till nästa bild
+        const rq=st.get(mainPic(kvar).id);
+        rq.onsuccess=()=>{const r=rq.result;if(r)st.put({...r,note:seshNote([q,r]),...Object.fromEntries(Object.keys(BETYG).map(k=>[k,q[k]||r[k]||null]))});};
+      }
+      st.delete(q.id);tx.objectStore('bilder').delete(q.id);
+    });}
     catch(e){alert('Bilden gick inte att ta bort.');return;}
     molnRaderad(q.id);
     kill();openSurfs();
@@ -2611,18 +2657,20 @@ async function showSurf(q,flat,old,dir){   // old = bilden man sveper från, dir
     };
     document.addEventListener('keydown',key);
   }
-  const note=noteInput(q.note);           // går att skriva eller ändra i efterhand
+  const note=noteInput(seshNote(g));      // går att skriva eller ändra i efterhand
   const spara=async()=>{
-    const ny={note:note.value.trim(),...pad.val};
+    const ny={note:note.value.trim(),...pad.val}, tomt={note:'',...Object.fromEntries(Object.keys(BETYG).map(k=>[k,null]))};
+    const ovriga=g.filter(p=>p!==q&&(p.note||Object.keys(BETYG).some(k=>p[k])));   // det som stod på de andra bilderna är med i rutan
     try{
-      await surfTx('readwrite',tx=>{const st=tx.objectStore('surfar'), rq=st.get(q.id);rq.onsuccess=()=>{if(rq.result)st.put({...rq.result,...ny});};});
-      Object.assign(q,ny);if($('surfov'))openSurfs();
+      await surfTx('readwrite',tx=>{const st=tx.objectStore('surfar'), rq=st.get(q.id);rq.onsuccess=()=>{if(rq.result)st.put({...rq.result,...ny});};
+        ovriga.forEach(p=>{const r=st.get(p.id);r.onsuccess=()=>{if(r.result)st.put({...r.result,...tomt});};});});
+      Object.assign(q,ny);ovriga.forEach(p=>Object.assign(p,tomt));if($('surfov'))openSurfs();
     }catch(e){alert('Kommentaren och betyget gick inte att spara.');}
   };
-  const pad=ratePad(note,q,spara);
+  const pad=ratePad(note,Object.fromEntries(Object.keys(BETYG).map(k=>[k,seshBetyg(g,k)])),spara);
   note.addEventListener('change',spara);
   ov.className='foto';
-  ov.append(im,mk('div','hint',`${surfDay(q)} ${d.getFullYear()} · ${q.spot}${n>=0&&flat.length>1?` · ${n+1} av ${flat.length}`:''}${liten?' · liten bild, den stora finns i telefonen där den lades in':''}`),note,pad,fler,btns);
+  ov.append(im,mk('div','hint',`${surfDay(q)} ${d.getFullYear()} · ${q.spot}${n>=0&&flat.length>1?` · ${n+1} av ${flat.length}`:''}${liten?' · liten bild, den stora finns i telefonen där den lades in':''}`),...(forst?[note,pad]:[]),fler,btns);
   if(old){im.style.setProperty('--fran',dir*80+'px');im.classList.add('in');old.replaceWith(ov);}
   else document.body.appendChild(ov);
   return true;

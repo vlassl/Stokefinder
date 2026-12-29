@@ -21,6 +21,7 @@ Det som är planerat men inte byggt i The Endless Stokefinder. Det som byggs str
 ## Att prova på iPhone
 
 - **Inloggning, synk och topplista** (2026-12-28): att koden från mejlet går att klistra in, att inloggningen ligger kvar när appen öppnas från hemskärmen och att en andra telefon får samma seshar.
+- **Bildhögen i Mina seshar** (2026-12-29): att svepet på högen byter bild utan att öppna den eller krocka med Safaris svep från skärmkanten.
 - **Statistik** (2026-12-28): att tabellen och grafen får plats och att de surfbara dagarna hämtas på mobilnätet.
 - **Ändra och Lägg till foto** (2026-12-28): att filväljaren öppnas från en sparad sesh och att fotot ersätter motivbilden.
 - **Svep mellan bilder** (2026-12-28): att svepet på bilden känns rätt och inte krockar med Safaris svep från skärmkanten.
