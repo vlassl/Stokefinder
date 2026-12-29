@@ -332,20 +332,19 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov .synk span{flex:1 1 110px;opacity:.75}
 #surfov .synk .val{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #surfov.sel .synk,#surfov.sel .vem{display:none}
-/* användarnamnet bredvid rubriken, lika högt som rubrikens bokstäver; rubriken är så stor som skärmen medger */
+/* användarnamnet under rubriken, lika högt som rubrikens bokstäver */
 #surfov .hd{gap:6px}
 #surfov .hd .kn{gap:6px}
-#surfov .tit{--r:clamp(20px,calc(18.3vw - 46.5px),28px);flex:1;min-width:0;display:flex;align-items:center;gap:7px}
-#surfov .tit h2{flex:none;font-size:var(--r);line-height:1.3}
-#surfov .vem{position:relative;min-width:0;height:calc(var(--r)*.81);padding:0 7px;border:none;border-radius:6px;display:flex;align-items:center;gap:4px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 11px/1 'IBM Plex Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#surfov .vem::after{content:'';position:absolute;inset:-11px 0}
+#surfov .tit{--r:clamp(20px,6.4vw,26px);flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#surfov .tit h2{flex:none;font-size:var(--r);line-height:1.2}
+#surfov .vem{position:relative;max-width:100%;height:calc(var(--r)*.81);padding:0 7px;border:none;border-radius:6px;display:flex;align-items:center;gap:4px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 11px/1 'IBM Plex Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#surfov .vem::after{content:'';position:absolute;inset:-8px -8px -14px}
 #surfov .vem:active{opacity:.6}
 #surfov .vem span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
 #surfov .vem svg{width:12px;height:12px;flex:none}
 #surfov .vem.vantar{background:#FFCB2E;color:#1B1512}
 #surfov .stat{padding:0 13px;display:flex;align-items:center}
 #surfov .stat svg{width:20px;height:20px;display:block}
-@media(max-width:359px){#surfov .tit{flex-direction:column;align-items:flex-start;gap:3px}#surfov .vem{max-width:100%;height:20px}}
 #statov .konto{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 #statov .konto p{margin:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 #statov .konto button{height:46px;border-radius:10px}
@@ -497,7 +496,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.12</div>
+      <div class="ver">v1.13</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
