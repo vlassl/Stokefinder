@@ -332,18 +332,20 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov .synk span{flex:1 1 110px;opacity:.75}
 #surfov .synk .val{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #surfov.sel .synk,#surfov.sel .vem{display:none}
-/* användarnamnet bredvid rubriken; andra raden syns bara när ändringar väntar på att synkas */
-#surfov .tit{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
-#surfov .hd{gap:8px}
-#surfov .hd .kn{gap:7px}
-#surfov .tit h2{flex:none}
-#surfov .vem{min-width:0;height:36px;padding:0 8px;border:none;border-radius:18px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 12px/1.25 'IBM Plex Mono',monospace;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* användarnamnet bredvid rubriken, lika högt som rubrikens bokstäver; rubriken är så stor som skärmen medger */
+#surfov .hd{gap:6px}
+#surfov .hd .kn{gap:6px}
+#surfov .tit{--r:clamp(20px,calc(18.3vw - 46.5px),28px);flex:1;min-width:0;display:flex;align-items:center;gap:7px}
+#surfov .tit h2{flex:none;font-size:var(--r);line-height:1.3}
+#surfov .vem{position:relative;min-width:0;height:calc(var(--r)*.81);padding:0 7px;border:none;border-radius:6px;display:flex;align-items:center;gap:4px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 11px/1 'IBM Plex Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#surfov .vem::after{content:'';position:absolute;inset:-11px 0}
 #surfov .vem:active{opacity:.6}
-#surfov .vem span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#surfov .vem .ej{font-size:10px;color:#FFCB2E}
-#surfov .vem.vantar{box-shadow:inset 0 0 0 1.5px #FFCB2E}
-@media(max-width:399px){#surfov .tit h2{font-size:20px}#surfov .tit{gap:6px}}
-@media(max-width:359px){#surfov .tit{flex-direction:column;align-items:flex-start;gap:3px}#surfov .vem{max-width:100%}}
+#surfov .vem span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+#surfov .vem svg{width:12px;height:12px;flex:none}
+#surfov .vem.vantar{background:#FFCB2E;color:#1B1512}
+#surfov .stat{padding:0 13px;display:flex;align-items:center}
+#surfov .stat svg{width:20px;height:20px;display:block}
+@media(max-width:359px){#surfov .tit{flex-direction:column;align-items:flex-start;gap:3px}#surfov .vem{max-width:100%;height:20px}}
 #statov .konto{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 #statov .konto p{margin:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 #statov .konto button{height:46px;border-radius:10px}
@@ -495,7 +497,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.11</div>
+      <div class="ver">v1.12</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2128,7 +2130,7 @@ async function openSurfs(){
   const days=a=>{const n=new Set(a.flatMap(g=>g.map(q=>seshDag(g,q)))).size;return n+(n===1?' surfdag':' surfdagar');};
   ti.append(mk('h2','','Mina seshar'));if(konto())ti.append(vemKnapp());
   const sub=mk('div','sub');
-  if(list&&list.length)sub.append(mk('div','sum',days(list)+' · '+list.length+(list.length===1?' sesh':' seshar')));
+  if(list&&list.length)sub.append(mk('div','sum',days(list)+' · '+list.length+(list.length===1?'\u00a0sesh':'\u00a0seshar')));
   x.type='button';x.setAttribute('aria-label','Stäng');x.addEventListener('click',()=>ov.remove());
   plus.type='button';plus.title='Lägg till sesh';plus.setAttribute('aria-label','Lägg till sesh utan foto');
   plus.innerHTML='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 2v14M2 9h14"/></svg>';
@@ -2163,7 +2165,7 @@ async function openSurfs(){
   });
   bk.append(tb,bb);bar.append(bt,bk);
   if(list&&list.length){
-    const sb=mk('button','val','Statistik'), hog=mk('div','hog');sb.type='button';sb.addEventListener('click',()=>openStat(list));
+    const sb=statKnapp(), hog=mk('div','hog');sb.type='button';sb.addEventListener('click',()=>openStat(list));
     hog.append(sb);if(list.flat().length>1)hog.append(pick);sub.append(hog);
   }
   const cam=mk('button','plus cam');cam.type='button';cam.title='Lägg till foto eller video';cam.setAttribute('aria-label','Lägg till foto eller video');
@@ -2277,7 +2279,13 @@ const ejSynkad=()=>{const t=lsGet('molnvantar',0);return !!t&&(!!synk.fel||Date.
 function vemFyll(b){                     // användarnamnet, med varning om de senaste ändringarna inte är synkade
   const k=konto(), ej=!!k&&ejSynkad(), n=k?(k.namn||'Konto'):'Logga in';
   b.classList.toggle('vantar',ej);b.setAttribute('aria-label',k?'Konto: '+n+(ej?', ej synkad':''):n);
-  b.replaceChildren(mk('span','',n));if(ej)b.append(mk('span','ej','ej synkad'));
+  b.title=ej?'Ej synkad':'';b.replaceChildren(mk('span','',n));
+  if(ej)b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1B1512" d="M12 1.500 23.500 22H.5z"/><path stroke="#FFCB2E" stroke-width="2.600" d="M12 8.500v6.500M12 17v2.600"/></svg>');
+}
+function statKnapp(){
+  const b=mk('button','val stat');b.title='Statistik';b.setAttribute('aria-label','Statistik');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" aria-hidden="true"><path d="M5 19.500v-5M12 19.500v-15M19 19.500v-9.500"/></svg>';
+  return b;
 }
 function vemKnapp(){const b=mk('button','vem');b.type='button';b.addEventListener('click',openKonto);vemFyll(b);return b;}
 function synkSnart(ms=1500){if(!konto())return;clearTimeout(synk.timer);synk.timer=setTimeout(synka,ms);}
