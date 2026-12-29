@@ -255,9 +255,11 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov .val{height:36px;flex:none;border:none;border-radius:18px;padding:0 14px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 13px 'IBM Plex Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #surfov .val:active{opacity:.6}
 #surfov .hog{display:flex;gap:8px;margin-top:8px}
-#surfov.sel .hog .val:first-child{display:none}
+#surfov .hog .val{height:28px;border-radius:14px;padding:0 11px;font-size:12px;position:relative}
+#surfov .hog .val::after{content:'';position:absolute;inset:-8px -4px}
+#surfov.sel .hog .val:not(.valj){display:none}
 #surfov.sel .in{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
-#surfov.sel .plus,#surfov.sel .x{display:none}
+#surfov.sel .plus,#surfov.sel .x,#surfov.sel .stat{display:none}
 #surfov .row,#surfov .more button{-webkit-tap-highlight-color:transparent}
 #surfov.sel .on img{outline:3px solid #FFCB2E;outline-offset:-3px}
 #surfov.sel .row,#surfov.sel .more button{position:relative}
@@ -336,15 +338,15 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #surfov .hd{gap:6px}
 #surfov .hd .kn{gap:6px}
 #surfov .tit{--r:clamp(20px,6.4vw,26px);flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-#surfov .tit h2{flex:none;font-size:var(--r);line-height:1.2}
+#surfov .tit h2{flex:none;font-size:var(--r);line-height:1.2;white-space:nowrap}
 #surfov .vem{position:relative;max-width:100%;height:calc(var(--r)*.81);padding:0 7px;border:none;border-radius:6px;display:flex;align-items:center;gap:4px;background:rgba(245,239,230,.16);color:#F5EFE6;font:600 11px/1 'IBM Plex Mono',monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #surfov .vem::after{content:'';position:absolute;inset:-8px -8px -14px}
 #surfov .vem:active{opacity:.6}
 #surfov .vem span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
 #surfov .vem svg{width:12px;height:12px;flex:none}
 #surfov .vem.vantar{background:#FFCB2E;color:#1B1512}
-#surfov .stat{padding:0 13px;display:flex;align-items:center}
-#surfov .stat svg{width:20px;height:20px;display:block}
+#surfov .x.stat svg{width:19px;height:19px;display:block}
+@media(max-width:359px){#surfov .hd .kn{gap:4px}#surfov .hd .plus{width:40px;height:40px}#surfov .hd .x{width:32px;height:32px}}
 #statov .konto{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 #statov .konto p{margin:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 #statov .konto button{height:46px;border-radius:10px}
@@ -496,7 +498,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.14</div>
+      <div class="ver">v1.15</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2135,7 +2137,7 @@ async function openSurfs(){
   plus.innerHTML='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 2v14M2 9h14"/></svg>';
   plus.addEventListener('click',()=>{if(!$('shareov'))photoFlow(null);});
   // välj bilder för att slå ihop eller dela seshar
-  const sel=new Set(), marks=[], pick=mk('button','val','Välj'), bar=mk('div','bar'), bt=mk('p'), bb=mk('button'), tb=mk('button','bort','Ta bort'), bk=mk('div','kn');
+  const sel=new Set(), marks=[], pick=mk('button','val valj','Välj'), bar=mk('div','bar'), bt=mk('p'), bb=mk('button'), tb=mk('button','bort','Ta bort'), bk=mk('div','kn');
   const on=()=>ov.classList.contains('sel');
   const paint=()=>{
     marks.forEach(([el,a])=>{const v=on()&&a.every(q=>sel.has(q.id));el.classList.toggle('on',v);if(on())el.setAttribute('aria-pressed',v);else el.removeAttribute('aria-pressed');});
@@ -2163,13 +2165,13 @@ async function openSurfs(){
     const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;
   });
   bk.append(tb,bb);bar.append(bt,bk);
-  if(list&&list.length){
-    const sb=statKnapp(), hog=mk('div','hog');sb.type='button';sb.addEventListener('click',()=>openStat(list));
-    hog.append(sb);if(list.flat().length>1)hog.append(pick);sub.append(hog);
-  }
+  const hog=mk('div','hog');
+  if(list&&list.flat().length>1)hog.append(pick);
+  if(hog.childNodes.length)sub.append(hog);
   const cam=mk('button','plus cam');cam.type='button';cam.title='Lägg till foto eller video';cam.setAttribute('aria-label','Lägg till foto eller video');
   cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.600-2.200h6.800L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.400"/></svg>';
   cam.addEventListener('click',()=>{if($('shareov'))return;fotoTill=null;$('photoin').click();});
+  if(list&&list.length){const sb=statKnapp();sb.addEventListener('click',()=>openStat(list));kn.append(sb);}
   kn.append(cam,plus,x);hd.append(ti,kn);box.append(hd);if(sub.childNodes.length)box.append(sub);if(!konto())box.append(synkRad());box.append(bar);
   if(!list)box.append(mk('div','none','Listan gick inte att läsa. I privat läge kan webbläsaren inte spara foton.'));
   else if(!list.length)box.append(mk('div','none','Inga seshar än. Tryck på kameran, välj ett foto eller en video och tryck Spara. Eller tryck på plus för att lägga till en sesh utan foto. Äldre seshar går också bra.'));
@@ -2278,11 +2280,11 @@ const ejSynkad=()=>{const t=lsGet('molnvantar',0);return !!t&&(!!synk.fel||Date.
 function vemFyll(b){                     // användarnamnet, med varning om de senaste ändringarna inte är synkade
   const k=konto(), ej=!!k&&ejSynkad(), n=k?(k.namn||'Konto'):'Logga in';
   b.classList.toggle('vantar',ej);b.setAttribute('aria-label',k?'Konto: '+n+(ej?', ej synkad':''):n);
-  b.title=ej?'Ej synkad':'';b.replaceChildren(mk('span','',n));
+  b.title=ej?'Ej synkad':'';b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="5.500"/><path d="M1.500 23.500a10.500 9.500 0 0 1 21 0z"/></svg>';b.append(mk('span','',n));
   if(ej)b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1B1512" d="M12 1.500 23.500 22H.5z"/><path stroke="#FFCB2E" stroke-width="2.600" d="M12 8.500v6.500M12 17v2.600"/></svg>');
 }
 function statKnapp(){
-  const b=mk('button','val stat');b.title='Statistik';b.setAttribute('aria-label','Statistik');
+  const b=mk('button','x stat');b.type='button';b.title='Statistik';b.setAttribute('aria-label','Statistik');
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" aria-hidden="true"><path d="M5 19.500v-5M12 19.500v-15M19 19.500v-9.500"/></svg>';
   return b;
 }
