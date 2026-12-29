@@ -483,7 +483,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.08</div>
+      <div class="ver">v1.09</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2319,7 +2319,6 @@ async function synkaNu(){
 function synkRad(){                      // raden överst i Mina seshar
   const k=konto(), d=mk('div','synk'), kn=(t,fn)=>{const b=mk('button','val',t);b.type='button';b.addEventListener('click',fn);d.append(b);};
   d.append(mk('span',k?'synktext':'',k?synkText():'Sparas bara i den här telefonen'));
-  if(k)kn('Topplista',openTopp);
   kn(k?(k.namn||'Konto'):'Logga in',openKonto);
   return d;
 }
@@ -2381,7 +2380,7 @@ function openKonto(){
     const k=konto(), d=mk('div','konto'), kn=(t,cls,fn)=>{const b=mk('button',cls,t);b.type='button';b.addEventListener('click',fn);d.append(b);};
     if(!k){epost();return;}
     d.append(mk('p','',(k.namn||'Inget namn valt')+' · '+k.epost),mk('p','synktext',synkText()));
-    kn('Synka nu','on',synka);kn('Topplista','',openTopp);kn('Byt användarnamn','',namn);
+    kn('Synka nu','on',synka);kn('Byt användarnamn','',namn);
     kn('Logga ut','',async()=>{
       if(!confirm('Logga ut? Seshar i telefonen ligger kvar, men synkas inte.'))return;
       const t=await molnToken().catch(()=>null);lsSet('moln',null);synk.tid=null;synk.fel='';
@@ -2397,10 +2396,6 @@ function openKonto(){
 function veckaFor(k){
   const d=new Date(k+'T12:00'), v=isoWeek(d);
   return d.getMonth()===0&&v>50?1:d.getMonth()===11&&v===1?isoWeek(new Date(d.getFullYear(),11,28)):v;
-}
-function openTopp(){
-  const [,kr]=ruta('Topplista');
-  kr.append(mk('div','mening','Tävlingen startar 1 januari '+TOPPSTART+'.'));
 }
 addEventListener('online',()=>synkSnart(500));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)synkSnart(500);});
