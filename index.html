@@ -338,6 +338,12 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #statov .konto button:disabled{opacity:.5}
 #statov .konto input{height:46px;box-sizing:border-box;width:100%;border:1px solid rgba(245,239,230,.4);border-radius:10px;padding:0 12px;background:#2A211C;color:#F5EFE6;font:500 16px 'IBM Plex Mono',monospace}
 #statov .mening+.stapel{margin-top:10px}
+#statov .lopp{touch-action:pan-y;cursor:pointer;border-radius:8px}
+#statov .lopp:focus-visible{outline:2px solid #FFCB2E}
+#statov .lage p{display:flex;align-items:center;gap:8px;margin:0;padding:5px 0}
+#statov .lage i{width:18px;height:3px;border-radius:2px;flex:none}
+#statov .lage span{flex:1;overflow-wrap:anywhere}
+#statov .lage b.v{color:#FFCB2E}
 #statov .kfel{min-height:18px;color:#FFCB2E}
 #statov .fot{margin-top:22px;font-size:11px;line-height:1.6;opacity:.75}
 #shareov video{max-width:92%;max-height:54vh;border-radius:10px;background:#000}
@@ -484,7 +490,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.06</div>
+      <div class="ver">v1.07</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2307,10 +2313,13 @@ async function synkaNu(){
   const finns=new Set((await surfTx('readonly',tx=>tx.objectStore('surfar').getAllKeys())).map(String));   // läs om: något kan ha tagits bort under synken
   lsSet('molnrad',lsGet('molnrad',[]).filter(id=>!bort.has(id)&&!finns.has(id)));
   // antal seshar per år till topplistan
-  const nu=new Map(Object.keys(bas.antal).map(y=>[y,0]));
-  groupSeshar(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll())).forEach(g=>{const y=seshDag(g,g[0]).slice(0,4);if(+y>=TOPPSTART)nu.set(y,(nu.get(y)||0)+1);});
-  const skicka=[...nu].filter(([y,n])=>bas.antal[y]!==n).map(([y,n])=>({ar:+y,antal:n}));
-  if(skicka.length){samma();await rest('arsantal?on_conflict=user_id,ar',{method:'POST',body:skicka,prefer:'resolution=merge-duplicates,return=minimal'});skicka.forEach(r=>{bas.antal[r.ar]=r.antal;});}
+  const nu=new Map(Object.keys(bas.antal).map(y=>[y,[]]));   // år -> antal per vecka
+  groupSeshar(await surfTx('readonly',tx=>tx.objectStore('surfar').getAll())).forEach(g=>{
+    const d=seshDag(g,g[0]), y=d.slice(0,4), v=veckaFor(d);if(+y<TOPPSTART)return;
+    if(!nu.has(y))nu.set(y,[]);const a=nu.get(y);while(a.length<v)a.push(0);a[v-1]++;
+  });
+  const skicka=[...nu].filter(([y,a])=>bas.antal[y]!==a.join()).map(([y,a])=>({ar:+y,antal:a.reduce((p,q)=>p+q,0),veckor:a}));
+  if(skicka.length){samma();await rest('arsantal?on_conflict=user_id,ar',{method:'POST',body:skicka,prefer:'resolution=merge-duplicates,return=minimal'});skicka.forEach(r=>{bas.antal[r.ar]=r.veckor.join();});}
   lsSet('molnbas',bas);
   const ov=$('surfov');if(bytt&&ov&&!ov.classList.contains('sel')){const y=ov.scrollTop;await openSurfs();ov.scrollTop=y;}
 }
@@ -2368,7 +2377,7 @@ function openKonto(){
       lsSet('moln',{...konto(),namn:p[0].namn});
       synkSnart(0);uppdatera();if(p[0].namn)inne();else namn();
     },[['Annan adress',epost]]);
-  const namn=()=>steg('Välj ett användarnamn. Andra inloggade ser namnet och hur många seshar du har per år från '+TOPPSTART+', inget annat.',
+  const namn=()=>steg('Välj ett användarnamn. Andra inloggade ser namnet och hur många seshar du har per vecka från '+TOPPSTART+', inget annat.',
     {type:'text',autocomplete:'nickname',minLength:2,maxLength:20,required:true,placeholder:'användarnamn',etikett:'Användarnamn',value:konto()?.namn||''},'Spara',async v=>{
       if(v.length<2)return 'Minst två tecken.';
       try{await rest('profiler?id=eq.'+konto().uid,{method:'PATCH',body:{namn:v},prefer:'return=minimal'});}
@@ -2391,13 +2400,65 @@ function openKonto(){
   const uppdatera=()=>document.querySelector('#surfov .synk')?.replaceWith(synkRad());
   const k=konto();if(!k)epost();else if(k.namn)inne();else namn();
 }
+// veckan inom kalenderåret: dagarna före vecka 1 räknas dit och de efter årets sista vecka till den
+function veckaFor(k){
+  const d=new Date(k+'T12:00'), v=isoWeek(d);
+  return d.getMonth()===0&&v>50?1:d.getMonth()===11&&v===1?isoWeek(new Date(d.getFullYear(),11,28)):v;
+}
+// egna linjen är gul; de andra får färg i fast ordning, så att färgen följer personen och inte placeringen
+const LOPPFARG=['#3987E5','#D55181'];      // går att skilja åt även för färgblinda; fler än så blir grå med namnet vid linjen
+function placeringar(rader,till){          // [{id,namn,farg,v}] -> per vecka [{r, sum, ny, plats}]; med från sin första sesh
+  return Array.from({length:till},(_,i)=>{
+    const l=rader.map(r=>({r,sum:r.v.slice(0,i+1).reduce((p,q)=>p+q,0),ny:r.v[i]||0})).filter(x=>x.sum);
+    l.forEach(x=>{x.plats=1+l.filter(y=>y.sum>x.sum).length;});
+    return l.sort((p,q)=>p.plats-q.plats||p.r.namn.localeCompare(q.r.namn,'sv'));
+  });
+}
+function loppGraf(rader,till,jag){         // linjediagram: placering efter varje vecka, tryck eller dra för att läsa av en vecka
+  const vk=placeringar(rader,till), n=rader.length, W=360, x0=24, x1=262, rad=44, H=n*rad+34, steg=[1,2,4,5,10].find(q=>till/q<=7)||10;
+  const X=i=>till>1?x0+8+(x1-x0-8)*i/(till-1):x1, y0=p=>rad*(p-.5)+6;
+  const Y=(i,id)=>{                        // delad placering: linjerna läggs strax ovanför varandra
+    const x=vk[i].find(q=>q.r.id===id), lika=vk[i].filter(q=>q.plats===x.plats), gap=Math.min(14,34/Math.max(1,lika.length-1));
+    return y0(x.plats)+(lika.indexOf(x)-(lika.length-1)/2)*gap;
+  };
+  let o='';
+  for(let p=1;p<=n;p++)o+=`<line x1="${x0}" x2="${x1}" y1="${y0(p)}" y2="${y0(p)}" stroke="#F5EFE6" stroke-opacity=".14"/><text x="${x0-8}" y="${y0(p)+4}" text-anchor="end" font-size="11" fill="#F5EFE6" fill-opacity=".75">${p}</text>`;
+  for(let i=0;i<till;i++)if((i+1)%steg===0||till===1)o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#F5EFE6" fill-opacity=".75">v${i+1}</text>`;
+  o+=`<line class="har" y1="4" y2="${H-24}" stroke="#F5EFE6" stroke-opacity=".55" visibility="hidden"/>`;
+  const sist=vk[till-1], ordning=[...rader].sort((a,b)=>(a.id===jag)-(b.id===jag));   // egna linjen överst
+  ordning.forEach(r=>{
+    const pt=vk.map((l,i)=>l.some(q=>q.r.id===r.id)?[X(i),Y(i,r.id)]:null).filter(Boolean), [ex,ey]=pt[pt.length-1];
+    o+=`<polyline points="${pt.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')}" fill="none" stroke="${r.farg}" stroke-width="${r.id===jag?3:2}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="5" fill="${r.farg}" stroke="#1B1512" stroke-width="2"/>`;
+  });
+  sist.forEach(x=>{o+=`<text class="namn" x="${x1+10}" y="${Y(till-1,x.r.id)+4}" font-size="11.500" font-weight="${x.r.id===jag?700:500}" fill="#F5EFE6"></text>`;});
+  const ut=mk('div'), d=mk('div','lopp'), lage=mk('div','lage');ut.append(d,lage);
+  d.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" font-family="'IBM Plex Mono',monospace">${o}</svg>`;
+  d.querySelectorAll('.namn').forEach((e,i)=>{const t=sist[i].r.namn;e.textContent=t.length>12?t.slice(0,11)+'…':t;});
+  d.tabIndex=0;d.setAttribute('role','slider');d.setAttribute('aria-label','Vecka');d.setAttribute('aria-valuemin',1);d.setAttribute('aria-valuemax',till);lage.setAttribute('aria-live','polite');
+  let vald=till-1;
+  const visa=(i,streck)=>{
+    vald=Math.max(0,Math.min(till-1,i));const h=d.querySelector('.har');
+    h.setAttribute('x1',X(vald));h.setAttribute('x2',X(vald));if(streck)h.setAttribute('visibility','visible');
+    d.setAttribute('aria-valuenow',vald+1);d.setAttribute('aria-valuetext','vecka '+(vald+1));
+    lage.replaceChildren(mk('div','mening','Efter vecka '+(vald+1)+(vk[vald].length?':':': inga seshar än.')),...vk[vald].map(x=>{
+      const p=mk('p'), s=mk('i');s.style.background=x.r.farg;p.append(s,mk('span','',x.plats+'. '+x.r.namn+(x.r.id===jag?' (du)':'')),mk('b','',x.sum+(x.sum===1?' sesh':' seshar')));
+      if(x.ny)p.append(mk('b','v','+'+x.ny));return p;}));
+  };
+  const peka=e=>{const r=d.getBoundingClientRect();visa(till>1?Math.round(((e.clientX-r.left)/r.width*W-x0-8)/(x1-x0-8)*(till-1)):0,true);};
+  d.addEventListener('pointerdown',peka);
+  d.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)peka(e);});
+  d.addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();visa(vald+s,true);}});
+  visa(vald);
+  return ut;
+}
 async function openTopp(){
   const [ov,kr]=ruta('Topplista'), nu=new Date().getFullYear();let ar=Math.max(nu,TOPPSTART);
   kr.append(mk('div','mening','Hämtar …'));
   let folk,antal;
-  try{await synka();[folk,antal]=await Promise.all([rest('profiler?select=id,namn&namn=not.is.null'),rest('arsantal?select=user_id,ar,antal')]);}
+  try{await synka();[folk,antal]=await Promise.all([rest('profiler?select=id,namn&namn=not.is.null'),rest('arsantal?select=user_id,ar,antal,veckor')]);}
   catch(e){kr.replaceChildren(mk('div','mening',konto()?'Topplistan gick inte att hämta. Försök igen om en stund.':'Logga in igen för att se topplistan.'));return;}
   const jag=konto()?.uid;
+  const andra=folk.filter(p=>p.id!==jag).sort((a,b)=>a.id<b.id?-1:1), farg=id=>id===jag?'#FFCB2E':LOPPFARG[andra.findIndex(p=>p.id===id)]||'#A39A90';
   const rita=()=>{
     kr.replaceChildren();
     if(nu>TOPPSTART){const v=mk('div','val');for(let y=nu;y>=TOPPSTART;y--){const b=mk('button',y===ar?'on':'',String(y));b.type='button';b.setAttribute('aria-pressed',y===ar);b.addEventListener('click',()=>{ar=y;rita();});v.append(b);}kr.append(v);}
@@ -2406,9 +2467,11 @@ async function openTopp(){
     const rader=folk.map(p=>({...p,n:antal.find(a=>a.user_id===p.id&&a.ar===ar)?.antal||0})).sort((a,b)=>b.n-a.n||a.namn.localeCompare(b.namn,'sv')), mest=Math.max(1,...rader.map(r=>r.n));
     rader.forEach(r=>{
       const d=mk('div','stapel'), p=mk('p'), s=mk('div','spar'), i=mk('i'), plats=1+rader.filter(q=>q.n>r.n).length;
-      i.style.cssText=`width:${r.n/mest*100}%;background:${r.id===jag?'#FFCB2E':'#FF5FA2'}`;s.append(i);
+      i.style.cssText=`width:${r.n/mest*100}%;background:${farg(r.id)}`;s.append(i);
       p.append(mk('b','',(r.n?plats+'. ':'')+r.namn+(r.id===jag?' (du)':'')),mk('span','',r.n+(r.n===1?' sesh':' seshar')));d.append(p,s);kr.append(d);
     });
+    const lopp=rader.map(r=>{const v=antal.find(a=>a.user_id===r.id&&a.ar===ar)?.veckor;return {id:r.id,namn:r.namn,farg:farg(r.id),v:Array.isArray(v)?v.slice(0,53).map(x=>+x||0):[]};}).filter(r=>r.v.some(Boolean));
+    if(lopp.length)kr.append(mk('h3','','Placering vecka för vecka'),loppGraf(lopp,Math.max(ar<nu?veckaFor(ar+'-12-31'):veckaFor(dayKey(new Date())),...lopp.map(r=>r.v.length)),jag),mk('p','fot','Placering efter alla seshar hittills under året. Tryck eller dra i diagrammet för att se en annan vecka.'));
   };
   rita();
 }
