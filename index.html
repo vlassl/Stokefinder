@@ -157,6 +157,8 @@ button:focus-visible{outline:2.5px solid #FFCB2E;outline-offset:2px}
 @media (orientation:landscape){#spelov iframe{transition:opacity .35s}}
 @media (prefers-reduced-motion:reduce){#spelov,#spelov .kort,#spelov .kaka{transition:none}}
 /* utloggad: spelets startskärm som bild med länk till inloggningen; på en stående telefon först samma "Rotera telefonen" som i spelet */
+#spelov.ned{pointer-events:none}
+#spelov.ned iframe,#spelov.ned .ut,#spelov.ned .tel,#spelov.ned p,#spelov.ned>button{opacity:0!important;animation:none!important;transition:opacity .2s!important}
 #spelov .ut{position:absolute;inset:0;background:#17110F;display:flex;align-items:center;justify-content:center;opacity:0;animation:spelfram .35s forwards}
 #spelov .ut div{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;background:center/100% 100% no-repeat;image-rendering:pixelated}
 #spelov .ut button{position:absolute;left:20%;top:84%;width:60%;height:16%;border:0;border-radius:0;background:none;padding:0;cursor:pointer}
@@ -344,6 +346,17 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #statov .fem th:nth-child(4){width:18%}
 @media(max-width:360px){#statov table{font-size:11px}#statov th,#statov td{padding-left:3px}#statov thead th{font-size:9px}}
 #statov tr.noll td{opacity:.5}
+/* spotarnas dagar: en kolumn per månad, eller per år */
+#statov .flik{margin-top:12px}
+#statov .manad{font-size:11px;margin-top:14px}
+#statov .manad th,#statov .manad td{padding:8px 0;text-align:center;border-left:2px solid #1B1512}
+#statov .manad th:first-child,#statov .manad td:first-child{text-align:left;border-left:none;padding-left:10px;width:84px}
+#statov .manad th:last-child,#statov .manad td:last-child{width:32px;font-weight:700}
+#statov .manad tr.omr td{border-top:2px solid rgba(245,239,230,.4)}
+#statov .manad tr.omr td:first-child{padding-left:0}
+#statov .manad tr.omr td:first-child,#statov .manad tr.omr td:last-child{color:#FFCB2E;font-weight:700}
+#statov .manad .noll{opacity:.45}
+@media(max-width:360px){#statov .manad{font-size:10px}#statov .manad th:first-child,#statov .manad td:first-child{width:70px;padding-left:5px}#statov .manad th:last-child,#statov .manad td:last-child{width:26px}}
 #statov tr.sum td{font-weight:700;color:#FFCB2E;border-top:2px solid rgba(245,239,230,.4)}
 #statov .fall{display:block;width:100%;margin:-7px 0;padding:7px 0;background:none;color:inherit;font:inherit;text-align:left;white-space:nowrap}
 #statov .fall::before{content:'';display:inline-block;margin-right:6px;border:4px solid transparent;border-left:6px solid #FFCB2E;border-right:0}
@@ -385,6 +398,13 @@ html.nw .tools button.on{background:#E8F2FC;color:#0B2545;box-shadow:0 0 0 2px #
 #statov .konto button{height:46px;border-radius:10px}
 #statov .konto button:disabled{opacity:.5}
 #statov .konto input{height:46px;box-sizing:border-box;width:100%;border:1px solid rgba(245,239,230,.4);border-radius:10px;padding:0 12px;background:#2A211C;color:#F5EFE6;font:500 16px 'IBM Plex Mono',monospace}
+#statov .lopp{touch-action:pan-y;cursor:pointer;border-radius:8px}
+#statov .lopp:focus-visible{outline:2px solid #FFCB2E}
+#statov .lage p{display:flex;align-items:center;gap:8px;margin:0;padding:5px 0}
+#statov .lage i{width:18px;height:3px;border-radius:2px;flex:none}
+#statov .lage span{flex:1;overflow-wrap:anywhere}
+#statov .lage b.v{color:#FFCB2E}
+#statov .lage em{display:inline-block;margin-left:7px;font-style:normal;font-size:10px;white-space:nowrap;color:#FFCB2E}
 #statov .kfel{min-height:18px;color:#FFCB2E}
 #statov .fot{margin-top:22px;font-size:11px;line-height:1.6;opacity:.75}
 #shareov video{max-width:92%;max-height:54vh;border-radius:10px;background:#000}
@@ -522,6 +542,30 @@ html.nw .wl,html.nw .wlbox{color:#0B2545}
 html.nw .wlbox{border-color:#0B2545}
 html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37,69,.55)}
 
+/* ---------- Wrapped: pow ovanpå rubriken, vid horisonten, och filmen inbäddad ---------- */
+.powrad{position:relative;height:0;z-index:3}       /* eget lager: himlen klipper vid horisonten */
+.pow{position:absolute;z-index:3;right:calc(5% + 70px);bottom:-16px;width:103px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:pow .55s .5s cubic-bezier(.2,1.7,.4,1) both,powvick .5s 1.1s linear infinite}
+.pow svg{display:block;width:100%;height:auto;overflow:visible}
+.pow:focus-visible{outline:3px solid #1B1512;border-radius:12px}
+@keyframes pow{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+/* handritat: tre teckningar växlar så att linjerna darrar, ordet byter färg, hela rutan skakar lite */
+@keyframes powvick{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(.7px,-.6px) rotate(-1deg)}40%{transform:translate(-.6px,.7px) rotate(.9deg)}60%{transform:translate(.5px,.6px) rotate(-.6deg)}80%{transform:translate(-.7px,-.4px) rotate(1.1deg)}}
+.pow .pw{stroke:#EB0D6E;animation:powfarg 1.1s steps(1) infinite}
+@keyframes powfarg{0%{stroke:#EB0D6E}50%{stroke:#5B2BD9}}
+/* texten växlar: 2026 WRAPPED, klicka här */
+.pow .fb{opacity:0}
+.pow .fa,.pow .fb{animation:powsida 3.2s steps(1) infinite}
+.pow .fb{animation-delay:-1.6s}
+@keyframes powsida{0%{opacity:1}50%,100%{opacity:0}}
+.pow .pf2,.pow .pf3{opacity:0}
+.pow .pf{animation:powram .42s steps(1) infinite}
+.pow .pf2{animation-delay:-.28s}.pow .pf3{animation-delay:-.14s}
+@keyframes powram{0%{opacity:1}33.34%,100%{opacity:0}}
+#wrapov{position:fixed;inset:0;z-index:120;background:#000}
+#wrapov video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#wrapov button{position:absolute;z-index:1;top:calc(10px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(27,21,18,.6);color:#F5EFE6;font:700 18px 'IBM Plex Mono',monospace;cursor:pointer}
+@media(min-width:900px){.pow{width:160px;right:calc(6% + 128px);bottom:-22px}}
+
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -531,7 +575,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.17</div>
+      <div class="ver">v1.18</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -539,6 +583,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
     </header>
   </div>
 </div>
+<div class="powrad"><button class="pow" id="pow" type="button" aria-label="Wrapped 2026: visa filmen"><svg viewBox="0 0 120 74" aria-hidden="true"><g class="pf pf1"><polygon points="61.3,4.0 73.0,12.4 88.6,7.9 84.4,20.2 109.2,18.2 99.6,26.5 113.1,32.9 101.5,39.2 108.5,47.7 91.9,51.4 98.7,60.6 81.5,58.3 74.8,68.3 57.7,59.2 48.8,67.9 37.9,60.1 23.1,59.8 25.4,50.1 11.5,47.7 18.4,39.3 1.5,33.0 21.6,28.5 16.9,20.6 34.6,19.0 38.4,11.1 48.7,13.5" fill="#F5EFE6" stroke="#1B1512" stroke-width="2.8" stroke-linejoin="round"/><g transform="rotate(-6 60 37)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="fa"><path stroke="#1B1512" d="M43.6 22.1Q45.8 19.0 47.3 20.3Q48.7 21.6 48.2 23.4Q47.6 25.3 42.9 30.0M43.5 30.3L49.4 29.6M55.0 20.2Q52.0 21.5 52.1 25.9Q52.1 30.3 53.7 31.0Q55.3 31.7 56.8 30.8Q58.3 29.9 58.3 25.7Q58.2 21.4 55.0 20.4M61.8 21.6Q63.5 18.6 65.2 19.7Q66.9 20.8 66.3 22.8Q65.7 24.8 61.1 29.7M61.1 29.3L67.9 29.0M75.4 20.0Q71.6 22.0 70.8 24.6Q70.0 27.2 70.8 29.2Q71.6 31.1 73.6 31.0Q75.6 30.9 75.9 29.3Q76.2 27.8 74.7 26.7Q73.2 25.5 70.8 28.1" stroke-width="2.3"/><path class="pw" d="M24.7 35.3L27.3 47.7L29.1 39.3L31.9 47.9L34.1 34.8M37.0 37.4L36.8 49.6M36.3 37.9Q41.8 36.4 42.7 38.2Q43.6 40.1 42.3 41.6Q41.0 43.1 37.4 43.9M39.6 43.3L44.7 49.6M46.4 46.9L50.7 33.9L54.8 47.1M48.2 42.5L53.7 42.5M58.3 36.3L58.2 48.9M56.8 36.9Q62.3 36.4 63.5 38.3Q64.7 40.2 63.1 41.8Q61.5 43.5 57.9 43.7M67.6 34.3L67.6 46.7M67.0 35.3Q72.6 34.1 73.6 36.0Q74.6 37.9 73.0 39.6Q71.5 41.3 68.0 41.6M83.6 37.3L77.5 37.3L77.5 48.8L84.2 48.8M77.2 43.0L82.7 42.8M87.6 34.8L87.4 47.5M86.5 35.5Q91.5 36.2 92.9 38.7Q94.3 41.3 92.9 43.9Q91.4 46.5 86.7 47.4" stroke-width="2.8"/></g><g class="fb"><path class="pw" d="M38.6 20.4L38.5 33.7M44.3 25.8L38.6 29.7L45.1 34.3M48.2 21.4L48.3 35.1M52.4 25.4L53.0 33.7M52.9 21.4L52.8 21.7M61.9 27.4Q59.1 26.5 57.8 28.5Q56.6 30.5 57.4 32.4Q58.3 34.4 62.3 33.7M65.2 19.4L65.7 33.4M71.3 25.3L66.2 29.3L71.4 33.3M80.5 27.1Q77.2 26.6 75.9 28.7Q74.5 30.9 75.5 32.8Q76.5 34.6 80.2 31.4M80.7 26.4L80.3 34.4" stroke-width="2.7"/><path class="pw" d="M47.5 37.4L47.4 52.9M47.6 47.4Q50.2 42.9 51.7 43.7Q53.3 44.4 53.1 52.8M63.4 45.0Q59.5 44.1 58.4 46.4Q57.2 48.7 58.4 51.1Q59.6 53.6 63.1 50.2M63.7 43.9L64.0 53.4M58.4 40.3L59.0 41.0M62.1 40.2L62.7 40.7M67.9 43.1L67.8 52.0M67.9 47.0L69.7 43.5L72.5 43.8" stroke-width="2.7"/></g></g></g><g class="pf pf2"><polygon points="60.7,4.2 71.8,11.9 88.6,7.8 85.0,20.1 108.5,17.1 100.8,26.5 114.3,32.9 101.8,41.0 107.0,46.3 92.1,51.3 98.8,62.0 82.2,59.9 74.8,68.4 57.6,60.3 48.4,67.7 38.0,60.0 23.2,60.1 25.7,50.2 9.7,46.6 18.5,38.2 2.2,33.8 21.3,28.7 16.7,20.6 33.8,19.2 36.6,10.8 49.9,14.2" fill="#F5EFE6" stroke="#1B1512" stroke-width="2.8" stroke-linejoin="round"/><g transform="rotate(-6 60 37)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="fa"><path stroke="#1B1512" d="M43.3 22.3Q45.7 19.1 47.2 20.2Q48.7 21.3 48.0 23.2Q47.2 25.2 43.3 30.1M43.0 30.4L49.7 30.0M55.5 20.6Q51.9 22.1 51.8 26.2Q51.8 30.4 53.7 31.0Q55.7 31.6 57.2 30.6Q58.8 29.7 58.6 25.5Q58.4 21.3 55.1 20.6M61.2 21.4Q63.9 18.2 65.3 19.7Q66.8 21.1 66.2 22.8Q65.5 24.4 61.3 29.2M61.1 29.6L67.8 29.1M75.6 20.3Q71.8 21.7 71.0 24.5Q70.3 27.3 71.0 29.2Q71.6 31.1 73.5 31.0Q75.3 30.8 75.7 29.3Q76.1 27.8 74.9 26.7Q73.6 25.5 70.3 28.1" stroke-width="2.3"/><path class="pw" d="M25.2 35.7L27.0 47.1L29.5 39.3L31.8 48.0L34.5 35.1M37.6 36.9L36.7 49.7M36.6 37.8Q41.5 36.4 42.7 38.0Q43.9 39.6 42.5 41.5Q41.2 43.3 37.6 43.8M39.5 43.4L44.4 49.9M47.1 46.7L51.1 34.4L54.7 47.0M48.0 42.6L53.5 42.0M58.0 36.1L57.8 49.1M57.3 37.0Q62.9 36.3 63.8 37.9Q64.6 39.6 63.3 41.6Q61.9 43.6 58.2 43.9M67.4 34.3L67.6 46.5M66.8 35.1Q72.5 34.2 73.5 36.1Q74.6 37.9 73.1 39.5Q71.7 41.1 67.3 41.4M83.9 36.9L77.6 36.9L77.4 49.0L84.3 48.7M77.3 42.7L82.1 42.6M87.1 34.7L87.4 47.4M86.2 35.2Q92.1 36.0 93.3 38.5Q94.4 41.0 92.9 43.8Q91.4 46.5 86.4 47.1" stroke-width="2.8"/></g><g class="fb"><path class="pw" d="M38.5 20.3L38.7 34.1M44.3 26.0L38.7 30.2L44.4 34.3M48.5 21.1L48.2 34.8M53.0 25.8L52.6 33.4M52.8 21.8L52.4 21.8M62.0 27.1Q59.0 26.3 57.6 28.3Q56.2 30.4 57.3 32.4Q58.3 34.5 62.2 33.7M65.7 19.3L65.9 33.6M71.4 25.3L65.7 29.0L71.9 33.3M80.5 27.8Q77.0 26.2 76.0 28.4Q75.0 30.5 76.1 32.7Q77.2 34.9 80.5 32.0M80.2 26.4L80.5 34.5" stroke-width="2.7"/><path class="pw" d="M47.7 37.2L47.1 52.5M47.1 47.3Q49.8 43.3 51.4 44.1Q53.0 44.9 53.7 53.1M62.8 45.4Q59.9 44.1 58.6 46.3Q57.2 48.5 58.4 51.1Q59.6 53.7 63.5 49.8M63.2 44.6L63.4 53.2M58.6 40.2L58.9 40.3M62.2 40.3L62.7 40.4M67.4 42.9L67.4 52.0M67.5 46.7L70.0 43.5L73.0 43.5" stroke-width="2.7"/></g></g></g><g class="pf pf3"><polygon points="61.1,4.7 72.9,11.9 89.3,8.0 84.1,21.1 108.5,17.2 100.2,27.0 113.2,32.7 101.7,40.2 108.1,47.0 92.3,50.5 99.1,61.6 80.6,60.1 75.7,68.0 58.8,59.1 48.3,66.5 37.8,59.0 23.3,59.5 24.8,51.3 9.6,46.0 18.3,38.3 1.7,33.6 21.9,29.3 16.3,20.7 33.1,19.8 37.0,9.5 49.5,14.7" fill="#F5EFE6" stroke="#1B1512" stroke-width="2.8" stroke-linejoin="round"/><g transform="rotate(-6 60 37)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="fa"><path stroke="#1B1512" d="M43.4 22.1Q45.5 18.9 47.3 20.1Q49.1 21.4 48.1 23.3Q47.1 25.2 43.0 30.2M43.4 30.3L49.4 29.6M55.6 20.4Q51.7 21.8 51.9 26.1Q52.1 30.4 53.8 30.9Q55.4 31.5 57.0 30.6Q58.6 29.8 58.5 25.6Q58.5 21.4 55.0 20.8M61.2 21.6Q63.6 18.5 65.4 19.7Q67.2 20.9 66.4 22.7Q65.6 24.6 61.0 29.6M61.2 29.2L67.9 29.2M75.3 20.3Q71.6 22.2 70.8 24.8Q70.0 27.4 70.9 29.2Q71.7 30.9 73.5 31.0Q75.2 31.2 75.8 29.3Q76.3 27.4 74.8 26.5Q73.3 25.6 70.3 28.0" stroke-width="2.3"/><path class="pw" d="M25.1 35.3L27.2 47.6L29.6 38.8L31.3 48.1L34.0 34.8M37.5 36.9L37.1 49.6M36.3 37.6Q41.6 36.8 42.6 38.3Q43.7 39.8 42.6 41.4Q41.5 43.1 37.3 43.6M39.2 43.3L44.5 50.1M46.6 47.0L50.5 34.2L54.9 47.2M48.0 42.7L54.1 42.5M57.8 35.8L57.8 48.5M56.8 37.3Q62.7 35.9 63.8 37.9Q64.9 40.0 63.4 41.8Q61.9 43.6 57.8 43.8M68.0 34.2L67.5 46.9M67.1 34.7Q72.7 34.2 73.4 36.0Q74.0 37.8 72.9 39.6Q71.7 41.3 67.4 41.7M83.3 36.8L77.6 37.2L77.2 48.8L84.2 48.5M77.7 43.0L82.3 42.4M87.1 35.3L87.1 47.7M86.5 35.3Q91.6 36.0 92.9 38.6Q94.3 41.2 92.9 44.1Q91.5 47.0 86.3 47.2" stroke-width="2.8"/></g><g class="fb"><path class="pw" d="M38.7 19.8L38.4 34.0M44.4 26.0L38.5 30.2L44.8 33.9M48.0 21.4L48.2 35.0M52.3 25.4L52.9 33.6M52.5 21.5L53.0 22.1M62.1 27.0Q59.2 26.1 57.8 28.0Q56.4 29.8 57.3 32.1Q58.1 34.3 62.4 33.7M65.7 19.2L65.7 33.1M71.3 25.4L65.6 29.2L71.4 33.9M80.2 27.3Q77.1 26.4 76.0 28.5Q74.9 30.6 75.7 32.6Q76.6 34.7 79.9 32.0M80.1 26.5L80.7 34.4" stroke-width="2.7"/><path class="pw" d="M47.5 37.6L47.6 53.1M47.8 47.1Q50.0 43.1 51.5 43.9Q53.0 44.7 53.9 52.8M63.5 45.0Q59.6 44.1 58.5 46.4Q57.5 48.6 58.6 50.8Q59.7 53.1 63.4 49.9M63.8 43.8L63.4 53.5M58.7 40.1L59.2 40.6M62.5 40.2L62.0 40.1M67.9 43.4L67.4 52.7M68.0 46.8L69.8 43.3L72.3 43.3" stroke-width="2.7"/></g></g></g></svg></button></div>
 
 <div class="wrap">
 
@@ -901,7 +946,7 @@ function nearVal(a,t){
 }
 function perNear(m,t){ return nearVal(DATA[m].per,t); }
 function dirNear(m,t){ return nearVal(DATA[m].dir,t); }
-const SPEL_PA=false;                     // pannkakan startar spelet; tillfälligt av, då är den en vanlig del av kortet
+const SPEL_PA=true;                      // pannkakan startar spelet
 function buildDays(){
   const box=$('days');box.innerHTML='';
   const sp=SPOT;
@@ -1023,21 +1068,30 @@ async function openSpel(pk){
   const ov=mk('div'), kort=mk('div','kort'), kaka=mk('div','kaka','🥞'), info=mk('p'), x=mk('button','','✕'), rulla=document.body.style.overflow;
   ov.id='spelov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Flatspell a surfing adventure');
   info.setAttribute('role','status');x.type='button';x.setAttribute('aria-label','Stäng spelet');
-  const stang=()=>{removeEventListener('keydown',esc);ov.remove();document.body.style.overflow=rulla;};
+  // stängs spelet krymper rutan tillbaka till pannkakan den kom ifrån; kortet mäts på nytt, telefonen kan ha vridits
+  let stangd=false;
+  const placera=()=>{const r=pk.closest('.day').getBoundingClientRect(), q=pk.getBoundingClientRect();
+    Object.assign(kort.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+    kaka.style.transform=`translate(${q.left+q.width/2-innerWidth/2}px,${q.top+q.height/2-innerHeight/2}px) scale(${32/96})`;};
+  const stang=genast=>{
+    if(stangd)return;stangd=true;removeEventListener('keydown',esc);document.body.style.overflow=rulla;
+    if(genast===true||!pk||!pk.isConnected||matchMedia('(prefers-reduced-motion:reduce)').matches){ov.remove();return;}
+    const r=pk.closest('.day').getBoundingClientRect();
+    if(r.top<0||r.bottom>innerHeight)scrollTo({top:scrollY+r.top+r.height/2-innerHeight/2,behavior:'instant'});
+    placera();void ov.offsetWidth;ov.classList.add('ned');ov.classList.remove('upp');setTimeout(()=>ov.remove(),440);
+  };
   const esc=e=>{if(e.key==='Escape')stang();};
   x.addEventListener('click',stang);addEventListener('keydown',esc);
   ov.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});   // inte dra för att uppdatera
   // börja där kortet och pannkakan ligger på sidan
-  const r=pk&&pk.closest('.day').getBoundingClientRect(), q=pk&&pk.getBoundingClientRect();kaka.setAttribute('aria-hidden','true');
-  if(r){Object.assign(kort.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-    kaka.style.transform=`translate(${q.left+q.width/2-innerWidth/2}px,${q.top+q.height/2-innerHeight/2}px) scale(${32/96})`;}
+  kaka.setAttribute('aria-hidden','true');if(pk)placera();
   ov.append(kort,kaka,info,x);document.body.style.overflow='hidden';document.body.append(ov);
   void ov.offsetWidth;ov.classList.add('upp');
   const framme=new Promise(k=>setTimeout(k,440));
   const utloggad=()=>{                     // startskärmen med länk till inloggningen
     const ut=mk('div','ut'), bild=mk('div'), inn=mk('button'), tel=mk('div','tel');
     bild.style.backgroundImage='url('+SPELSTART+')';inn.type='button';inn.setAttribute('aria-label','Logga in för att spela');
-    inn.addEventListener('click',()=>{stang();openKonto();});
+    inn.addEventListener('click',()=>{stang(true);openKonto();});
     tel.innerHTML='<i></i><p>Rotera telefonen<small>Händer inget? Stäng av riktlåset.</small></p>';
     bild.append(inn);ut.append(bild);ov.insertBefore(tel,kaka);ov.insertBefore(ut,x);
   };
@@ -1046,7 +1100,7 @@ async function openSpel(pk){
   catch(e){if(konto())info.textContent='Spelet gick inte att hämta. Försök igen om en stund.';else{await framme;if(ov.isConnected)utloggad();}return;}
   await framme;if(!ov.isConnected)return;
   const f=mk('iframe');f.title='Flatspell a surfing adventure';f.allow='autoplay';
-  f.addEventListener('load',()=>{f.classList.add('klar');try{f.contentWindow.addEventListener('keydown',esc);f.contentWindow.focus();}catch(e){}});
+  f.addEventListener('load',()=>{f.classList.add('klar');try{f.contentWindow.STANG=stang;f.contentWindow.addEventListener('keydown',esc);f.contentWindow.focus();}catch(e){}});
   f.srcdoc=spelHtml;ov.insertBefore(f,x);
 }
 /* ---------- långtryck: dela bild med dagen inringad ---------- */
@@ -2245,7 +2299,7 @@ async function openSurfs(){
   const cam=mk('button','plus cam');cam.type='button';cam.title='Lägg till foto eller video';cam.setAttribute('aria-label','Lägg till foto eller video');
   cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.600-2.200h6.800L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.400"/></svg>';
   cam.addEventListener('click',()=>{if($('shareov'))return;fotoTill=null;$('photoin').click();});
-  if(list&&list.length){const sb=statKnapp();sb.addEventListener('click',()=>openStat(list));kn.append(sb);}
+  const sb=statKnapp();sb.addEventListener('click',()=>(list&&list.length?openStat:openSpotStat)(list||[]));kn.append(sb);
   kn.append(cam,plus,x);hd.append(ti,kn);box.append(hd);if(sub.childNodes.length)box.append(sub);if(!konto())box.append(synkRad());box.append(bar);
   if(!list)box.append(mk('div','none','Listan gick inte att läsa. I privat läge kan webbläsaren inte spara foton.'));
   else if(!list.length)box.append(mk('div','none','Inga seshar än. Tryck på kameran, välj ett foto eller en video och tryck Spara. Eller tryck på plus för att lägga till en sesh utan foto. Äldre seshar går också bra.'));
@@ -2501,6 +2555,81 @@ function veckaFor(k){
   const d=new Date(k+'T12:00'), v=isoWeek(d);
   return d.getMonth()===0&&v>50?1:d.getMonth()===11&&v===1?isoWeek(new Date(d.getFullYear(),11,28)):v;
 }
+// egna linjen är gul; de andra får färg i fast ordning, så att färgen följer personen och inte placeringen
+const LOPPFARG=['#3987E5','#D55181'];      // går att skilja åt även för färgblinda; fler än så blir grå med namnet vid linjen
+// linjediagram: antal seshar sammanlagt efter varje vecka. rader = [{id,namn,farg,v:[antal per vecka]}], veckor = [[år,vecka]]
+function loppGraf(rader,veckor,jag){
+  const till=veckor.length, W=360, H=260, y1=228, topp0=14, x1=262, summa=rader.map(r=>{let a=0;return [0,...veckor.map((_,i)=>a+=r.v[i]||0)];});   // punkt 0 = starten
+  const mest=Math.max(1,...summa.map(a=>a[till])), ys=[1,2,5,10,20,25,50,100,200,500].find(q=>q*5>=mest)||1000, tak=Math.ceil(mest/ys)*ys, x0=String(tak).length*7+10;
+  const X=i=>x0+(x1-x0)*i/till, Y=v=>y1-(y1-topp0)*v/tak, flera=veckor[0][0]!==veckor[till-1][0];
+  let o='';
+  for(let v=0;v<=tak;v+=ys)o+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F5EFE6" stroke-opacity="${v?.14:.5}"/><text x="${x0-6}" y="${Y(v)+4}" text-anchor="end" font-size="10.500" fill="#F5EFE6" fill-opacity=".75">${v}</text>`;
+  const steg=[1,2,4,5,10].find(q=>till/q<=7)||10, etikett=(x,t,a='middle')=>`<text x="${x}" y="${H-10}" text-anchor="${a}" font-size="10" fill="#F5EFE6" fill-opacity=".75">${t}</text>`;
+  if(flera){                               // flera år: en streckad linje och årtalet där året börjar
+    const start=veckor.map(([y,v],i)=>v===1?[y,i]:null).filter(Boolean), var_=Math.ceil(start.length/6);
+    start.forEach(([y,i],n)=>{if(i)o+=`<line x1="${X(i)}" x2="${X(i)}" y1="${topp0}" y2="${y1}" stroke="#F5EFE6" stroke-opacity=".3" stroke-dasharray="2 3"/>`;if(n%var_===0&&x1-X(i)>24)o+=etikett(X(i),y,'start');});
+  }else for(let i=steg;i<=till;i+=steg)o+=etikett(X(i),'v'+veckor[i-1][1]);
+  o+=`<line class="har" y1="${topp0-6}" y2="${y1}" stroke="#F5EFE6" stroke-opacity=".55" visibility="hidden"/>`;
+  const ordning=rader.map((r,i)=>[r,summa[i]]).sort((a,b)=>(a[0].id===jag)-(b[0].id===jag));   // egna linjen överst
+  ordning.forEach(([r,a])=>{
+    o+=`<polyline points="${a.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${r.farg}" stroke-width="${r.id===jag?3:2}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x1}" cy="${Y(a[till])}" r="5" fill="${r.farg}" stroke="#1B1512" stroke-width="2"/>`;
+  });
+  // namnen vid linjernas slut, isär när flera ligger nära; ett streck visar vilken linje namnet hör till
+  const namn=rader.map((r,i)=>({r,y:Y(summa[i][till])})).sort((a,b)=>a.y-b.y||a.r.namn.localeCompare(b.r.namn,'sv'));
+  namn.forEach((n,i)=>{n.ty=i?Math.max(n.y,namn[i-1].ty+15):n.y;});
+  for(let i=namn.length-1,max=y1+4;i>=0;i--,max-=15)namn[i].ty=Math.min(namn[i].ty,max);
+  namn.forEach(n=>{o+=`<line x1="${x1+7}" x2="${x1+15}" y1="${n.y}" y2="${n.ty}" stroke="${n.r.farg}" stroke-width="1.500"/><text class="namn" x="${x1+19}" y="${n.ty+4}" font-size="11.500" font-weight="${n.r.id===jag?700:500}" fill="#F5EFE6"></text>`;});
+  const ut=mk('div'), d=mk('div','lopp'), lage=mk('div','lage');ut.append(d,lage);
+  d.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" font-family="'IBM Plex Mono',monospace">${o}</svg>`;
+  d.querySelectorAll('.namn').forEach((e,i)=>{const t=namn[i].r.namn;e.textContent=t.length>11?t.slice(0,10)+'…':t;});
+  d.tabIndex=0;d.setAttribute('role','slider');d.setAttribute('aria-label','Vecka');d.setAttribute('aria-valuemin',1);d.setAttribute('aria-valuemax',till);lage.setAttribute('aria-live','polite');
+  let vald=till;
+  const visa=(i,streck)=>{
+    vald=Math.max(1,Math.min(till,i));const h=d.querySelector('.har'), [y,v]=veckor[vald-1], t='vecka '+v+(flera?' '+y:'');
+    h.setAttribute('x1',X(vald));h.setAttribute('x2',X(vald));if(streck)h.setAttribute('visibility','visible');
+    d.setAttribute('aria-valuenow',vald);d.setAttribute('aria-valuetext',t);
+    const l=rader.map((r,i)=>({r,sum:summa[i][vald],ny:summa[i][vald]-summa[i][vald-1]})).sort((a,b)=>b.sum-a.sum||a.r.namn.localeCompare(b.r.namn,'sv'));
+    const titel=x=>!l[0].sum?'':x.sum===l[0].sum?'core lord':x.sum===l[l.length-1].sum?'kook':'weekend warrior';   // delad plats ger samma titel
+    lage.replaceChildren(mk('div','mening','Efter '+t+':'),...l.map(x=>{
+      const p=mk('p'), s=mk('i');s.style.background=x.r.farg;
+      const n=mk('span','',(x.sum?1+l.filter(q=>q.sum>x.sum).length+'. ':'')+x.r.namn+(x.r.id===jag?' (du)':''));if(titel(x))n.append(mk('em','','← '+titel(x)));
+      p.append(s,n,mk('b','',x.sum+(x.sum===1?' sesh':' seshar')));
+      if(x.ny)p.append(mk('b','v','+'+x.ny));return p;}));
+  };
+  const peka=e=>{const r=d.getBoundingClientRect();visa(Math.round(((e.clientX-r.left)/r.width*W-x0)/(x1-x0)*till),true);};
+  d.addEventListener('pointerdown',peka);
+  d.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)peka(e);});
+  d.addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();visa(vald+s,true);}});
+  visa(vald);
+  return ut;
+}
+async function openTopp(list){             // flik i statistiken, bara för inloggade
+  const [,ut]=ruta('Topplista','Statistik'), kr=mk('div'), nu=new Date().getFullYear();const kvFor=v=>Math.min(4,Math.ceil(v/13));   // Q1 = vecka 1–13, Q4 = vecka 40 och resten av året
+  let ar=Math.max(nu,TOPPSTART), lage='kv', kv=kvFor(veckaFor(dayKey(new Date())));
+  ut.append(flikar(list,'topp'),kr);
+  if(nu<TOPPSTART){kr.append(mk('div','mening','Tävlingen startar 1 januari '+TOPPSTART+'.'));return;}
+  kr.append(mk('div','mening','Hämtar …'));
+  let folk,antal;
+  try{await synka();[folk,antal]=await Promise.all([rest('profiler?select=id,namn&namn=not.is.null'),rest('arsantal?select=user_id,ar,veckor')]);}
+  catch(e){kr.replaceChildren(mk('div','mening',konto()?'Topplistan gick inte att hämta. Försök igen om en stund.':'Logga in igen för att se topplistan.'));return;}
+  const jag=konto()?.uid, andra=folk.filter(p=>p.id!==jag).sort((a,b)=>a.id<b.id?-1:1), farg=id=>id===jag?'#FFCB2E':LOPPFARG[andra.findIndex(p=>p.id===id)]||'#A39A90';
+  const veckorna=(id,y)=>{const v=antal.find(a=>a.user_id===id&&a.ar===y)?.veckor;return Array.isArray(v)?v.map(x=>+x||0):[];};
+  // årets veckor: hela för år som gått, annars till och med den här
+  const slut=y=>{const hela=veckaFor(y+'-12-31');return y<nu?hela:Math.min(hela,Math.max(veckaFor(dayKey(new Date())),...folk.map(p=>veckorna(p.id,y).length)));};
+  const knappar=(cls,lista,fn)=>{const d=mk('div',cls);lista.forEach(([t,pa,v])=>{const k=mk('button',pa?'on':'',t);k.type='button';k.setAttribute('aria-pressed',pa);k.addEventListener('click',()=>{fn(v);rita();});d.append(k);});return d;};
+  const rita=()=>{
+    const allaAr=Array.from({length:nu-TOPPSTART+1},(_,i)=>TOPPSTART+i), allt=lage==='allt', kvar=lage==='kv', sista=kvFor(slut(ar));kv=Math.min(kv,sista);
+    const veckor=(allt?allaAr:[ar]).flatMap(y=>Array.from({length:slut(y)},(_,i)=>[y,i+1])).filter(([,v])=>!kvar||kvFor(v)===kv);
+    const rader=folk.map(p=>({id:p.id,namn:p.namn,farg:farg(p.id),v:veckor.map(([y,v])=>veckorna(p.id,y)[v-1]||0)}));
+    kr.replaceChildren(knappar('val',[['Kvartal',kvar,'kv'],['Per år',lage==='ar','ar'],['All time',allt,'allt']],v=>{lage=v;}));
+    if(!allt&&nu>TOPPSTART)kr.append(knappar('val',[...allaAr].reverse().map(y=>[String(y),y===ar,y]),v=>{ar=v;}));
+    if(kvar&&sista>1)kr.append(knappar('val',Array.from({length:sista},(_,i)=>['Q'+(i+1),i+1===kv,i+1]),v=>{kv=v;}));
+    kr.append(mk('h3','',allt?'Seshar sedan 1 januari '+TOPPSTART:'Seshar '+(kvar?'Q'+kv+' ':'')+ar));
+    if(rader.some(r=>r.v.some(Boolean)))kr.append(loppGraf(rader,veckor,jag),mk('p','fot','Seshar sammanlagt efter varje vecka. Tryck eller dra i diagrammet för att se en annan vecka.'));
+    else kr.append(mk('div','mening','Inga seshar än.'));
+  };
+  rita();
+}
 addEventListener('online',()=>synkSnart(500));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)synkSnart(500);});
 synkSnart(3000);
@@ -2537,12 +2666,15 @@ function dagNivaer(sp,ec,ic,a,b){
     return ut;
   }finally{[SPOT,LAT,LON,DATA]=fore;}
 }
+// färdigräknade nivåer för åren som gått, så att telefonen bara hämtar det som är nytt
+let grundP=null;
+const grundNivaer=()=>grundP||(grundP=fetch('nivaer.json').then(r=>r.ok?r.json():{}).catch(()=>({})));
 // nivåerna för en punkt och ett år; sparas i telefonen, sedan hämtas bara de senaste dagarna
 async function hamtaNivaer(k,y){
   const idag=dayKey(new Date()), a=y+'-01-01'<HISTMIN?HISTMIN:y+'-01-01', b=y+'-12-31'<idag?y+'-12-31':idag, nk='nivaer1:'+k+':'+y;
   if(a>b)return {a,s:''};
   let c=null;try{c=JSON.parse(localStorage.getItem(nk));}catch(e){}
-  if(!c||c.a!==a||typeof c.s!=='string')c=null;
+  if(!c||c.a!==a||typeof c.s!=='string')c=(await grundNivaer())[k+':'+y]||null;
   if(c&&(c.gjord===idag||c.gjord>dagPlus(b,10)))return c;
   const kvar=c?c.s.slice(0,Math.max(0,c.s.length-10)):'', fran=dagPlus(a,kvar.length), sp=SPOTS[k];
   const get=async m=>{
@@ -2669,7 +2801,7 @@ function openStat(list){
     const box=mk('div','in'), hd=mk('div','hd'), x=mk('button','x','\u2715'), y=ov.scrollTop;
     x.type='button';x.setAttribute('aria-label','Stäng statistiken');x.addEventListener('click',()=>ov.remove());
     hd.append(mk('h2','','Statistik'),x);
-    box.append(hd,val('val',[...ar.map(q=>[q,String(q)]),...(ar.length>1?[['','Alla år']]:[])],'ar'));
+    box.append(hd,flikar(list,false),val('val',[...ar.map(q=>[q,String(q)]),...(ar.length>1?[['','Alla år']]:[])],'ar'));
     if(spotar.length>1)box.append(val('val',[['','Alla spots'],...spotar.map(n=>[n,n])],'spot'));
     const st=mk('div','stor');
     [[tot.sesh,tot.sesh===1?'sesh':'seshar'],[tot.dagar,tot.dagar===1?'surfdag':'surfdagar'],[pct(tot.andel),'av surfbara dagar'],[n1(tot.bt.tot),'i betyg']].forEach(([v,t])=>{const d=mk('div');d.append(mk('b','',String(v)),t);st.append(d);});
@@ -2730,6 +2862,71 @@ function openStat(list){
   }
   const esc=e=>{if(!ov.isConnected)document.removeEventListener('keydown',esc);else if(e.key==='Escape')ov.remove();};
   document.addEventListener('keydown',esc);
+  visa();
+}
+/* ---------- Spotstatistik: dagarna då varje område och spot funkade, per månad och år ---------- */
+const SPOTSTAT={ar:new Date().getFullYear(),grans:SURFBAR};   // ar '' = alla år
+const SPOTOMR=[['Torö',['syd']],['North of the Wall',['norr']],['GBG',['roro','asa']],['Skåne',['kulla','kase','vik']]];
+const spotNamn=k=>[SPOTS[k].name,...ORTER.filter(o=>o.lat===SPOTS[k].lat&&o.lon===SPOTS[k].lon).map(o=>o.name)];
+function flikar(list,spots){               // växlar mellan de egna sesharna och spotarna
+  const d=mk('div','vy flik');
+  [['Mina seshar',false,openStat],['Spots',true,openSpotStat],...(konto()?[['Topplista','topp',openTopp]]:[])].forEach(([t,s,fn])=>{const b=mk('button',s===spots?'on':'',t);b.type='button';b.setAttribute('aria-pressed',s===spots);b.addEventListener('click',()=>{if(s!==spots)fn(list);});d.append(b);});
+  return d;
+}
+function raknaSpot(ks,pre,grans){          // dagar då minst en av punkterna nådde gränsen; null utan vågdata
+  const y=pre.slice(0,4), cs=ks.map(k=>nivaer.get(k+y)).filter(Boolean);let n=0,data=false;
+  if(cs.length<ks.length)return null;
+  const a=cs[0].a, langd=Math.max(...cs.map(c=>c.s.length));
+  for(let i=0,d=a;i<langd;i++,d=dagPlus(d,1)){
+    if(!d.startsWith(pre))continue;
+    const v=cs.map(c=>c.s[i]).filter(x=>x!=null&&x!=='-');
+    if(v.length)data=true;
+    if(v.some(x=>x>=grans))n++;
+  }
+  return data?n:null;
+}
+function openSpotStat(list){
+  const [ov,kr]=ruta('Spotstatistik','Statistik'), nu=new Date().getFullYear(), ar=Array.from({length:nu-+HISTMIN.slice(0,4)+1},(_,i)=>nu-i), punkter=SPOTOMR.flatMap(o=>o[1]);
+  let kor=0, fel=false;
+  const val=(cls,lista,nyckel)=>{const d=mk('div',cls);lista.forEach(([v,t])=>{
+    const k=mk('button',SPOTSTAT[nyckel]===v?'on':'',t);k.type='button';k.setAttribute('aria-pressed',SPOTSTAT[nyckel]===v);
+    k.addEventListener('click',()=>{SPOTSTAT[nyckel]=v;visa();});d.append(k);});return d;};
+  const aren=()=>SPOTSTAT.ar?[SPOTSTAT.ar]:[...ar].reverse();
+  const rita=()=>{
+    const vantar=aren().some(y=>punkter.some(k=>!nivaer.get(k+y))), farg=SPOTSTAT.grans>3?'mörkgrönt':'ljusgrönt';
+    const kol=SPOTSTAT.ar?MONTHS.map((n,i)=>[n[0].toUpperCase(),n,SPOTSTAT.ar+'-'+String(i+1).padStart(2,'0')]):aren().map(y=>[String(y),String(y),String(y)]);
+    const t=mk('table','manad'), th=mk('thead'), h=mk('tr'), tb=mk('tbody');
+    [['Dagar','Spot'],...kol,[SPOTSTAT.ar?'År':'Alla',SPOTSTAT.ar?'Hela året':'Alla år']].forEach(([n,lang])=>{const c=mk('th','',n);c.scope='col';c.title=lang;c.setAttribute('aria-label',lang);h.append(c);});
+    th.append(h);
+    const rad=(cls,namn,ks)=>{
+      const tr=mk('tr',cls), v=kol.map(q=>raknaSpot(ks,q[2],SPOTSTAT.grans)), finns=v.filter(x=>x!=null), max=SPOTSTAT.ar?20:120;
+      tr.append(mk('td','',namn));
+      v.forEach((x,i)=>{const c=mk('td',x?'':'noll',x==null?(kol[i][2]>dayKey(new Date())?'':'–'):String(x));if(x)c.style.background=`rgba(28,150,104,${Math.min(1,.2+.8*x/max).toFixed(2)})`;tr.append(c);});
+      tr.append(mk('td','',finns.length?String(finns.reduce((p,q)=>p+q,0)):'–'));tb.append(tr);
+    };
+    SPOTOMR.forEach(([namn,ks])=>{
+      rad('omr',namn,ks);
+      const spots=ks.flatMap(k=>spotNamn(k).map(n=>[n,k]));
+      if(spots.length>1)spots.forEach(([n,k])=>rad('',n,[k]));
+    });
+    t.append(th,tb);
+    kr.replaceChildren(flikar(list,true),val('val',[...ar.map(y=>[y,String(y)]),['','Alla år']],'ar'),val('vy',[[3,'Minst ljusgrönt'],[4,'Minst mörkgrönt']],'grans'),
+      mk('div','mening',fel?'Vågdata gick inte att hämta. Stäng och öppna igen om en stund.':vantar?'Räknar …':`Så många dagar funkade varje spot: minst ${farg} i dagsljus.`),t,
+      mk('p','fot','Ett område räknas de dagar då minst en av dess spots funkade. Skuggans, Rocky och Kapplasse delar mätpunkt, det gör också Mölle och Skäret.'+(SPOTSTAT.ar&&SPOTSTAT.ar>2022?'':' Vågdata finns från 29 juli 2022.')));
+  };
+  async function visa(){
+    const jag=++kor, y=ov.scrollTop;fel=false;rita();ov.scrollTop=y;
+    for(const a of aren()){
+      let nytt=false;
+      for(const k of punkter){
+        if(nivaer.has(k+a))continue;
+        try{nivaer.set(k+a,await hamtaNivaer(k,a));nytt=true;}catch(e){fel=true;}
+        if(jag!==kor||!ov.isConnected)return;
+        if(fel){rita();return;}
+      }
+      if(nytt)rita();
+    }
+  }
   visa();
 }
 let fotoTill=null;                        // sparad bild som väntar på ett foto ur filväljaren
@@ -3107,6 +3304,32 @@ function setRegion(r){                // '' = syd, 'west' = GBG, 'dorne' = Skån
   if(typeof loadWaterLevel==='function')loadWaterLevel();
 }
 function setWS(on){setRegion(on?'west':'');}
+
+/* ---------- Wrapped: filmen om surfåret, direkt i helskärm ---------- */
+const WRAPFILM='wrapped/stokefinder-wrapped-2026.mp4', WRAPBILD='wrapped/stokefinder-wrapped-2026.jpg';
+function openWrapped(){
+  if($('wrapov'))return;
+  const ov=document.createElement('div');ov.id='wrapov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Wrapped 2026');
+  // utan playsinline: då spelar iPhone filmen i sin egen helskärm
+  ov.innerHTML=`<video controls preload="auto" poster="${WRAPBILD}" src="${WRAPFILM}"></video><button type="button" aria-label="Stäng">✕</button>`;
+  const v=ov.querySelector('video'),b=ov.querySelector('button');
+  let stangd=false,hel=false;
+  const stang=()=>{
+    if(stangd)return;stangd=true;
+    document.removeEventListener('keydown',esc);document.removeEventListener('fullscreenchange',byte);
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    try{if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen();}catch(e){}
+    v.pause();v.removeAttribute('src');v.load();ov.remove();document.body.style.overflow='';$('pow').focus({preventScroll:true});
+  };
+  const esc=e=>{if(e.key==='Escape')stang();};
+  const byte=()=>{if(document.fullscreenElement)hel=true;else if(hel)stang();};   // lämnar man helskärmen är man tillbaka i appen
+  b.addEventListener('click',stang);v.addEventListener('ended',stang);v.addEventListener('webkitendfullscreen',stang);
+  document.addEventListener('keydown',esc);document.addEventListener('fullscreenchange',byte);
+  document.body.style.overflow='hidden';document.body.appendChild(ov);b.focus({preventScroll:true});
+  if(ov.requestFullscreen)try{const h=ov.requestFullscreen();if(h)h.catch(()=>{});}catch(e){}   // nekas det fyller rutan ändå skärmen
+  const p=v.play();if(p)p.catch(()=>{});          // startar med ljud eftersom användaren tryckte; annars finns spelknappen
+}
+$('pow').addEventListener('click',e=>{e.stopPropagation();openWrapped();});
 // "The": syd -> GBG -> Skåne -> syd
 $('the').addEventListener('click',e=>{e.stopPropagation();setRegion(WEST?'dorne':DORNE?'':'west');if(navigator.vibrate)navigator.vibrate(15);});
 if(WEST||DORNE){updateLegend();if($('sectxt'))$('sectxt').textContent=SPOT.txt;}
@@ -3148,7 +3371,7 @@ setInterval(loadWaterTemp,20*60e3);
   addEventListener('touchstart',e=>{
     if(busy||e.touches.length!==1)return;
     if((window.scrollY||document.documentElement.scrollTop)>0)return;
-    if(document.getElementById('shareov')||document.getElementById('surfov'))return;
+    if(document.getElementById('shareov')||document.getElementById('surfov')||document.getElementById('wrapov'))return;
     y0=e.touches[0].clientY;dy=0;
   },{passive:true});
   addEventListener('touchmove',e=>{
