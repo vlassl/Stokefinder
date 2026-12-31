@@ -576,7 +576,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.20</div>
+      <div class="ver">v1.21</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -3359,7 +3359,15 @@ loadWaterTemp();
 setInterval(loadWaterTemp,20*60e3);
 
 
-/* ---------- dra neråt för att uppdatera ---------- */
+/* ---------- dra neråt för att uppdatera: prognosen, och appen själv om det finns en nyare version ---------- */
+const verNr=h=>{const m=/<div class="ver">v(\d+)\.(\d+)/.exec(h);return m?m[1]*1e4+ +m[2]:0;};
+// samma adress som sidan har, så att webbläsarens sparade kopia byts ut och omladdningen får den nya. Oförändrad sida kostar nästan inget
+async function nyVersion(){
+  try{
+    const r=await fetch(location.href.split('#')[0],{cache:'no-cache',signal:AbortSignal.timeout?AbortSignal.timeout(6000):undefined});
+    return r.ok&&verNr(await r.text())>verNr(document.querySelector('.ver').outerHTML);
+  }catch(e){return false;}
+}
 (function(){
   const el=document.createElement('div');
   el.id='ptr';
@@ -3393,8 +3401,12 @@ setInterval(loadWaterTemp,20*60e3);
     tx.textContent='h\u00e4mtar prognos \u2026';
     if(navigator.vibrate)navigator.vibrate(15);
     const t0=Date.now();
+    spelHtml=null;                      // spelet hämtas på nytt nästa gång det öppnas
+    const ny=nyVersion();
     try{await load();tx.textContent='uppdaterad';}
     catch(e){tx.textContent='kunde inte uppdatera';}
+    // vyn (Torö, norr, GBG eller Skåne) står i adressen och är kvar efter omladdningen
+    if(await ny){tx.textContent='ny version \u2026';await new Promise(r=>setTimeout(r,500));location.reload();return;}
     await new Promise(r=>setTimeout(r,Math.max(0,650-(Date.now()-t0))));
     set(0);el.classList.remove('spin');busy=false;
     setTimeout(()=>{tx.textContent='dra f\u00f6r att uppdatera';},300);
