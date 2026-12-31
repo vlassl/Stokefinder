@@ -575,7 +575,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.18</div>
+      <div class="ver">v1.19</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -2604,14 +2604,14 @@ function loppGraf(rader,veckor,jag){
   return ut;
 }
 async function openTopp(list){             // flik i statistiken, bara för inloggade
-  const [,ut]=ruta('Topplista','Statistik'), kr=mk('div'), nu=new Date().getFullYear();const kvFor=v=>Math.min(4,Math.ceil(v/13));   // Q1 = vecka 1–13, Q4 = vecka 40 och resten av året
+  const [,ut]=ruta('Jeep Leaderboard','Statistik'), kr=mk('div'), nu=new Date().getFullYear();const kvFor=v=>Math.min(4,Math.ceil(v/13));   // Q1 = vecka 1–13, Q4 = vecka 40 och resten av året
   let ar=Math.max(nu,TOPPSTART), lage='kv', kv=kvFor(veckaFor(dayKey(new Date())));
   ut.append(flikar(list,'topp'),kr);
   if(nu<TOPPSTART){kr.append(mk('div','mening','Tävlingen startar 1 januari '+TOPPSTART+'.'));return;}
   kr.append(mk('div','mening','Hämtar …'));
   let folk,antal;
   try{await synka();[folk,antal]=await Promise.all([rest('profiler?select=id,namn&namn=not.is.null'),rest('arsantal?select=user_id,ar,veckor')]);}
-  catch(e){kr.replaceChildren(mk('div','mening',konto()?'Topplistan gick inte att hämta. Försök igen om en stund.':'Logga in igen för att se topplistan.'));return;}
+  catch(e){kr.replaceChildren(mk('div','mening',konto()?'Jeep Leaderboard gick inte att hämta. Försök igen om en stund.':'Logga in igen för att se Jeep Leaderboard.'));return;}
   const jag=konto()?.uid, andra=folk.filter(p=>p.id!==jag).sort((a,b)=>a.id<b.id?-1:1), farg=id=>id===jag?'#FFCB2E':LOPPFARG[andra.findIndex(p=>p.id===id)]||'#A39A90';
   const veckorna=(id,y)=>{const v=antal.find(a=>a.user_id===id&&a.ar===y)?.veckor;return Array.isArray(v)?v.map(x=>+x||0):[];};
   // årets veckor: hela för år som gått, annars till och med den här
@@ -2870,7 +2870,7 @@ const SPOTOMR=[['Torö',['syd']],['North of the Wall',['norr']],['GBG',['roro','
 const spotNamn=k=>[SPOTS[k].name,...ORTER.filter(o=>o.lat===SPOTS[k].lat&&o.lon===SPOTS[k].lon).map(o=>o.name)];
 function flikar(list,spots){               // växlar mellan de egna sesharna och spotarna
   const d=mk('div','vy flik');
-  [['Mina seshar',false,openStat],['Spots',true,openSpotStat],...(konto()?[['Topplista','topp',openTopp]]:[])].forEach(([t,s,fn])=>{const b=mk('button',s===spots?'on':'',t);b.type='button';b.setAttribute('aria-pressed',s===spots);b.addEventListener('click',()=>{if(s!==spots)fn(list);});d.append(b);});
+  [['Mina seshar',false,openStat],['Spots',true,openSpotStat],...(konto()?[['Jeep Leaderboard','topp',openTopp]]:[])].forEach(([t,s,fn])=>{const b=mk('button',s===spots?'on':'',t);b.type='button';b.setAttribute('aria-pressed',s===spots);b.addEventListener('click',()=>{if(s!==spots)fn(list);});d.append(b);});
   return d;
 }
 function raknaSpot(ks,pre,grans){          // dagar då minst en av punkterna nådde gränsen; null utan vågdata
