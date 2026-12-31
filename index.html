@@ -159,7 +159,8 @@ button:focus-visible{outline:2.5px solid #FFCB2E;outline-offset:2px}
 /* utloggad: spelets startskärm som bild med länk till inloggningen; på en stående telefon först samma "Rotera telefonen" som i spelet */
 #spelov.ned{pointer-events:none}
 #spelov.ned iframe,#spelov.ned .ut,#spelov.ned .tel,#spelov.ned p,#spelov.ned>button{opacity:0!important;animation:none!important;transition:opacity .2s!important}
-#spelov .ut{position:absolute;inset:0;background:#17110F;display:flex;align-items:center;justify-content:center;opacity:0;animation:spelfram .35s forwards}
+/* startskärmen för utloggade syns direkt: på iPhone kom den aldrig fram när den skulle tonas in medan telefonen vreds */
+#spelov .ut{position:absolute;inset:0;background:#17110F;display:flex;align-items:center;justify-content:center}
 #spelov .ut div{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;background:center/100% 100% no-repeat;image-rendering:pixelated}
 #spelov .ut button{position:absolute;left:20%;top:84%;width:60%;height:16%;border:0;border-radius:0;background:none;padding:0;cursor:pointer}
 #spelov .tel{display:none}
@@ -575,7 +576,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.19</div>
+      <div class="ver">v1.20</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
