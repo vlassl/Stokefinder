@@ -576,7 +576,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.23</div>
+      <div class="ver">v1.24</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -1104,12 +1104,12 @@ async function openSpel(pk){
     bild.append(inn);ut.append(bild);ov.insertBefore(tel,kaka);ov.insertBefore(ut,x);
   };
   if(!konto()){await framme;if(ov.isConnected)utloggad();return;}
-  // appen kan ligga öppen i dagar: fråga varje gång om ett nyare spel har lagts ut. Utan svar inom tre sekunder spelas det man har
+  // appen kan ligga öppen i dagar: fråga varje gång om ett nyare spel har lagts ut. Går det inte att få svar öppnas inget: ett gammalt spel ska aldrig visas
   try{
-    if(spelHtml){const r=await Promise.race([rest('spel?select=andrad&id=eq.flatspell'),new Promise(k=>setTimeout(k,3000))]).catch(()=>null);if(r&&r.length&&r[0].andrad!==spelTid)spelHtml=null;}
+    if(spelHtml){const r=await Promise.race([rest('spel?select=andrad&id=eq.flatspell'),new Promise((_,nej)=>setTimeout(()=>nej(new Error('inget svar')),8000))]);if(!r.length||r[0].andrad!==spelTid)spelHtml=null;}
     if(!spelHtml){const r=await rest('spel?select=html,andrad&id=eq.flatspell');if(!r.length)throw new Error('saknas');spelHtml=r[0].html;spelTid=r[0].andrad;}
   }
-  catch(e){if(konto())info.textContent='Spelet gick inte att hämta. Försök igen om en stund.';else{await framme;if(ov.isConnected)utloggad();}return;}
+  catch(e){if(konto())info.textContent='Spelet gick inte att hämta. Kontrollera nätet och försök igen.';else{await framme;if(ov.isConnected)utloggad();}return;}
   await framme;if(!ov.isConnected)return;
   const f=mk('iframe');f.title='Flatspell a surfing adventure';f.allow='autoplay';
   f.addEventListener('load',()=>{f.classList.add('klar');try{f.contentWindow.STANG=stang;f.contentWindow.addEventListener('keydown',esc);f.contentWindow.focus();}catch(e){}});
