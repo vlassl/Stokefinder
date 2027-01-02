@@ -576,7 +576,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.26</div>
+      <div class="ver">v1.27</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -3381,6 +3381,16 @@ async function nyVersion(){
     return r.ok&&verNr(await r.text())>verNr(document.querySelector('.ver').outerHTML);
   }catch(e){return false;}
 }
+// Appen uppdaterar sig själv när den öppnas eller väcks. Aldrig medan en ruta är öppen (spelet, seshar, kartan), när man skriver eller om man redan har rört skärmen, och högst en gång per tio minuter
+(function(){
+  let sist=0,rord=0;addEventListener('pointerdown',()=>{rord=Date.now();},true);addEventListener('keydown',()=>{rord=Date.now();},true);
+  const lugnt=()=>!document.hidden&&!document.querySelector('#spelov,#surfov,#shareov,#mapov,#statov,#wrapov,#sharetoast,[aria-modal="true"]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+  async function kolla(){const t=Date.now();if(document.hidden||t-sist<6e4||!lugnt())return;sist=t;
+    if(!await nyVersion()||!lugnt()||rord>=t)return;
+    try{if(t-(+sessionStorage.getItem('omladdad')||0)<6e5)return;sessionStorage.setItem('omladdad',t);}catch(e){return;}
+    location.reload();}
+  document.addEventListener('visibilitychange',kolla);addEventListener('pageshow',kolla);kolla();
+})();
 (function(){
   const el=document.createElement('div');
   el.id='ptr';
