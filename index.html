@@ -576,7 +576,7 @@ html.nw .day.wlsel{box-shadow:0 0 0 3px rgba(11,37,69,.35),0 6px 18px rgba(11,37
   <div class="sun" aria-hidden="true"></div>
   <div class="wrap skyw">
     <header>
-      <div class="ver">v1.25</div>
+      <div class="ver">v1.26</div>
       <h1><span id="the">The</span> Endless Stokefinder</h1>
       <div class="wssub">GBG</div>
       <div class="dnsub">SKÅNE</div>
@@ -1112,7 +1112,7 @@ async function openSpel(pk){
   catch(e){if(konto())info.textContent='Spelet gick inte att hämta. Kontrollera nätet och försök igen.';else{await framme;if(ov.isConnected)utloggad();}return;}
   await framme;if(!ov.isConnected)return;
   const f=mk('iframe');f.title='Flatspell a surfing adventure';f.allow='autoplay';
-  f.addEventListener('load',()=>{f.classList.add('klar');try{f.contentWindow.STANG=stang;f.contentWindow.addEventListener('keydown',esc);f.contentWindow.focus();}catch(e){}});
+  f.addEventListener('load',()=>{f.classList.add('klar');try{f.contentWindow.STANG=stang;f.contentWindow.KRYSS=v=>{x.hidden=!v;};f.contentWindow.addEventListener('keydown',esc);f.contentWindow.focus();}catch(e){}});
   f.srcdoc=spelHtml;ov.insertBefore(f,x);
 }
 /* ---------- långtryck: dela bild med dagen inringad ---------- */
