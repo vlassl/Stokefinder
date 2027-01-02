@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Flatspell a surfing adventure</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17110F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flatspell">
+<link rel="apple-touch-icon" href="ikon.png">
+<link rel="icon" href="ikon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+html,body{margin:0;height:100%;background:#17110F;color:#F5EFE6;font:500 14px/1.5 'IBM Plex Mono',ui-monospace,Menlo,monospace}
+body.spelar{overflow:hidden;overscroll-behavior:none}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+main{min-height:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:20px;align-items:center;align-content:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.bild{width:min(100%,448px);aspect-ratio:320/148;background:url(start.png) top/100% auto no-repeat;image-rendering:pixelated;border-radius:10px}
+#ruta{width:min(100%,300px)}
+form,#ruta>div{display:flex;flex-direction:column;gap:10px}
+p{margin:0;overflow-wrap:anywhere}
+input,button{height:46px;box-sizing:border-box;width:100%;border-radius:10px;font:500 16px 'IBM Plex Mono',ui-monospace,Menlo,monospace}
+input{border:1px solid rgba(245,239,230,.4);padding:0 12px;background:#2A211C;color:#F5EFE6}
+button{border:1px solid rgba(245,239,230,.4);background:none;color:#F5EFE6;cursor:pointer}
+button.on{border:0;background:#EB0D6E;color:#fff;font-weight:700}
+button:disabled{opacity:.5}
+.fel{min-height:21px;color:#FFCB2E}
+</style>
+</head>
+<body>
+<main><div class="bild" role="img" aria-label="Flatspell a surfing adventure"></div><div id="ruta" aria-live="polite"></div></main>
+<script>
+/* Spelet utan Stokefinder. Själva spelet ligger i databasen, som bara lämnar ut det till inloggade; här finns inloggningen och rutan det körs i.
+   Kontot ligger under samma nyckel som i appen ('moln'), så den som är inloggad där är det här också. Spelet läser rest och konto härifrån och sparar framstegen med dem. */
+const MOLN='https://qrlgqhanzgfqzcriquen.supabase.co', MOLNKEY='sb_publishable_tVRfqo3pAJxvoHcfUM4Vow_ffWEmMaF';
+const $=id=>document.getElementById(id), mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e;};
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}};
+const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const konto=()=>lsGet('moln',null);        // {at, rt, exp, uid, epost, namn}
+async function molnFetch(p,{method='GET',body,token,prefer}={}){
+  const h={apikey:MOLNKEY};if(token)h.Authorization='Bearer '+token;if(body)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;
+  const r=await fetch(MOLN+p,{method,headers:h,body:body&&JSON.stringify(body),cache:'no-store'}), t=await r.text();
+  let j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j&&(j.msg||j.message||j.error_description)||'HTTP '+r.status),{status:r.status,code:j&&(j.error_code||j.code)||''});
+  return j;
+}
+const sparaKonto=(j,k)=>{const n={...k,at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id||k.uid};lsSet('moln',n);return n;};
+async function molnToken(){              // samma lås som i appen: förnyelsen går bara att använda en gång
+  const fornya=async()=>{
+    const k=konto();if(!k)throw new Error('utloggad');
+    if(k.exp-Date.now()>6e4)return k.at;
+    try{return sparaKonto(await molnFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:k.rt}}),k).at;}
+    catch(e){if([400,401,403].includes(e.status))lsSet('moln',null);throw e;}
+  };
+  return navigator.locks?navigator.locks.request('moln',fornya):fornya();
+}
+const rest=async(p,o={})=>molnFetch('/rest/v1/'+p,{...o,token:await molnToken()});
+
+const visa=(...e)=>$('ruta').replaceChildren(...e);
+async function starta(){                   // spelet hämtas på nytt varje gång, så att det alltid är det senaste
+  if(!konto()){epost();return;}
+  visa(mk('p','','Hämtar spelet …'));
+  let html;
+  try{const r=await rest('spel?select=html&id=eq.flatspell');if(!r.length)throw new Error('saknas');html=r[0].html;}
+  catch(e){
+    if(!konto()){epost();return;}
+    const d=mk('div'), b=mk('button','on','Försök igen');b.type='button';b.addEventListener('click',starta);
+    d.append(mk('p','','Spelet gick inte att hämta. Kontrollera nätet och försök igen.'),b);visa(d);return;
+  }
+  const f=mk('iframe');f.title='Flatspell a surfing adventure';f.allow='autoplay; fullscreen';
+  f.addEventListener('load',()=>{try{f.contentWindow.focus();}catch(e){}});
+  f.srcdoc=html;document.body.classList.add('spelar');document.body.replaceChildren(f);
+}
+// ett fält och en knapp i taget; gor ger text om något är fel
+function steg(text,falt,etikett,knapp,gor,annan){
+  const f=mk('form'), i=mk('input'), b=mk('button','on',knapp), fel=mk('div','fel');
+  Object.assign(i,falt);i.setAttribute('aria-label',etikett);fel.setAttribute('role','alert');b.type='submit';f.append(mk('p','',text),i,b);
+  if(annan){const e=mk('button','',annan[0]);e.type='button';e.addEventListener('click',annan[1]);f.append(e);}
+  f.append(fel);
+  f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;fel.textContent='';
+    try{fel.textContent=await gor(i.value.trim())||'';}catch(err){fel.textContent=err.status?'Något gick fel. Försök igen om en stund.':'Ingen kontakt. Kontrollera nätet.';}
+    b.disabled=false;});
+  visa(f);i.focus();
+}
+const epost=()=>steg('Logga in för att spela. Bara inbjudna adresser, samma konto som i Stokefinder.',
+  {type:'email',autocomplete:'email',required:true,placeholder:'mejladress'},'Mejladress','Skicka kod',async v=>{
+    v=v.toLowerCase();
+    try{await molnFetch('/auth/v1/otp',{method:'POST',body:{email:v,create_user:true}});}
+    catch(e){
+      if(e.status===429)return 'För många försök. Vänta en stund och försök igen.';
+      if(/database error|inte inbjuden/i.test(e.message)||e.code==='signup_disabled'||e.code==='otp_disabled')return 'Adressen är inte inbjuden.';
+      throw e;
+    }
+    kod(v);
+  });
+const kod=v=>steg('Skriv koden som skickades till '+v+'. Titta i skräpposten om den dröjer.',
+  {type:'text',inputMode:'numeric',autocomplete:'one-time-code',maxLength:10,required:true,placeholder:'kod'},'Kod','Logga in',async c=>{
+    let j;
+    try{j=await molnFetch('/auth/v1/verify',{method:'POST',body:{type:'email',email:v,token:c.replace(/\D/g,'')}});}
+    catch(e){if(e.status===429)return 'För många försök. Vänta en stund.';if(e.status>=400&&e.status<500)return 'Koden är fel eller för gammal.';throw e;}
+    // seshar i telefonen som hör till ett annat konto får inte blandas ihop med det här: det valet görs i appen
+    const bas=lsGet('molnbas',null);
+    if(bas&&bas.uid!==j.user.id)return 'Telefonen hör till ett annat konto i Stokefinder. Byt konto där först.';
+    const p=await molnFetch('/rest/v1/profiler?select=namn&id=eq.'+j.user.id,{token:j.access_token});
+    if(!p.length)return 'Adressen är inte inbjuden.';
+    sparaKonto(j,{epost:v,namn:p[0].namn});if(p[0].namn)starta();else namn();
+  },['Annan adress',()=>epost()]);
+const namn=()=>steg('Välj ett användarnamn. Andra inloggade ser det i topplistan.',
+  {type:'text',autocomplete:'nickname',minLength:2,maxLength:20,required:true,placeholder:'användarnamn'},'Användarnamn','Spara',async v=>{
+    if(v.length<2)return 'Minst två tecken.';
+    try{await rest('profiler?id=eq.'+konto().uid,{method:'PATCH',body:{namn:v},prefer:'return=minimal'});}
+    catch(e){if(e.status===409)return 'Namnet är upptaget.';throw e;}
+    lsSet('moln',{...konto(),namn:v});starta();
+  });
+starta();
+</script>
+</body>
+</html>
